@@ -514,10 +514,10 @@ function teamView(d){
 function schedView(d){
   const today=DAYS[new Date().getDay()];
   const rows=(d.schedule||[]).map(s=>{ const off=/إجاز/.test(s.shift||"");
-    const time=(s.from&&s.to)?`${s.from} – ${s.to}`:"";
+    const time=(s.from&&s.to)?`من ${s.from} إلى ${s.to}`:"";
     return `<div class="dayrow ${off?"off":""} ${s.day===today?"today":""}">
       <div class="dn"><b>${esc(s.day)}</b>${s.day===today?'<small>اليوم</small>':""}</div>
-      <div class="sh">${off?"إجازة 🌿":esc(s.shift||"دوام")}${time?`<small class="num">${esc(time)}</small>`:(!off?'<small>الوقت يُحدَّد من المشرف</small>':"")}</div>
+      <div class="sh">${off?"إجازة 🌿":esc(s.shift||"دوام")}${time?`<small>${esc(time)}</small>`:(!off?'<small>الوقت يُحدَّد من المشرف</small>':"")}</div>
       <span class="pill">${off?"راحة":"دوام"}</span></div>`; }).join("");
   return `<div class="week">${rows||'<div class="card empty">الجدول لم يُرفع بعد</div>'}</div>
   <button class="btn primary" style="margin-top:14px" data-go="req">${ICON.req} طلب إجازة أو تبديل شفت</button>`;
