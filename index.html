@@ -146,6 +146,11 @@ button,input{font:inherit;color:inherit}
 .toast{position:fixed;top:calc(var(--safe-t) + 12px);left:50%;transform:translateX(-50%);background:#16232A;color:#fff;padding:10px 16px;border-radius:14px;font-size:13.5px;z-index:50;box-shadow:var(--shadow)}
 .sk{background:linear-gradient(90deg,#ECEAE4 25%,#F5F3EE 50%,#ECEAE4 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:14px}
 @keyframes sh{to{background-position:-200% 0}}
+.install{position:fixed;inset:auto 12px calc(var(--safe-b) + 12px) 12px;background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:16px 18px;z-index:60;font-size:14px}
+.install b{display:block;font-size:15.5px;margin-bottom:6px}
+.install ol{margin:6px 0 0;padding-inline-start:20px;line-height:1.9}
+.install .x{position:absolute;top:10px;left:12px;border:0;background:#F0EEE8;width:30px;height:30px;border-radius:10px;cursor:pointer}
+.install svg{width:18px;height:18px;vertical-align:-4px;color:#0A84FF}
 </style>
 </head>
 <body>
@@ -393,6 +398,23 @@ function branchView(d){
   const a=store.get("sultana-auth"), c=store.get("sultana-cache");
   if(a&&c){ DATA=c; showApp(); refresh(false); } else showLogin();
   if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+
+/* ---------- إرشاد التثبيت (آيفون وأندرويد) ---------- */
+(function installHint(){
+  const standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  if (standalone) return;
+  let seen=null; try{seen=sessionStorage.getItem("hint")}catch(e){}
+  if (seen) return;
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua), android=/Android/.test(ua);
+  if(!ios&&!android) return;
+  const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const el=document.createElement("div"); el.className="install";
+  el.innerHTML = ios
+    ? `<button class="x" aria-label="إغلاق">✕</button><b>ثبّت تطبيق سلطانة على جوالك</b>افتح الرابط في <b style="display:inline">Safari</b> ثم:<ol><li>اضغط زر المشاركة ${share} تحت</li><li>اختر <b style="display:inline">«إضافة إلى الشاشة الرئيسية»</b></li><li>اضغط <b style="display:inline">«إضافة»</b> فوق</li></ol>`
+    : `<button class="x" aria-label="إغلاق">✕</button><b>ثبّت تطبيق سلطانة على جوالك</b><ol><li>اضغط القائمة ⋮ فوق</li><li>اختر <b style="display:inline">«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية»</li></ol>`;
+  el.querySelector(".x").onclick=()=>{el.remove();try{sessionStorage.setItem("hint","1")}catch(e){}};
+  document.body.appendChild(el);
 })();
 </script>
 </body>
