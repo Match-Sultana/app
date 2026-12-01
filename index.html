@@ -536,7 +536,8 @@ function moreView(d){
     ["ann","الإعلانات",d.me.supervisor?"أضف إعلان للفريق":"كل الإعلانات","mega"],
   ];
   if(d.me.supervisor) items.push(["chal","تحدي اليوم","حط تحدي للفريق","star"]);
-  return `<div class="menu">${items.map(([k,t,s,ic])=>`<button class="menu-item" data-go="${k}"><i>${ICON[ic]}</i><b>${t}</b><small>${esc(s)}</small>${k==="req"&&d.me.supervisor&&pend?`<span class="dot num">${pend}</span>`:""}${k==="stock"&&low?`<span class="dot warn num">${low}</span>`:""}</button>`).join("")}</div>`;
+  const dash=d.me.supervisor?`<a class="menu-item" href="dashboard.html" style="text-decoration:none;color:inherit;grid-column:1/-1;background:linear-gradient(120deg,#0E8290,#0B6E79);color:#fff;min-height:96px"><i style="background:rgba(255,255,255,.18);color:#fff">${ICON.avg}</i><b>لوحة الأداء</b><small style="color:rgba(255,255,255,.85)">تحليلات الفرع: الهدف، التوقع، الساعات، الأقسام</small></a>`:"";
+  return `<div class="menu">${dash}${items.map(([k,t,s,ic])=>`<button class="menu-item" data-go="${k}"><i>${ICON[ic]}</i><b>${t}</b><small>${esc(s)}</small>${k==="req"&&d.me.supervisor&&pend?`<span class="dot num">${pend}</span>`:""}${k==="stock"&&low?`<span class="dot warn num">${low}</span>`:""}</button>`).join("")}</div>`;
 }
 function subHead(t){ return `<button class="backbtn" data-back="1">${ICON.back} رجوع</button><h2 class="subt">${t}</h2>`; }
 function subView(d,k){
