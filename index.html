@@ -151,6 +151,78 @@ button,input{font:inherit;color:inherit}
 .install ol{margin:6px 0 0;padding-inline-start:20px;line-height:1.9}
 .install .x{position:absolute;top:10px;left:12px;border:0;background:#F0EEE8;width:30px;height:30px;border-radius:10px;cursor:pointer}
 .install svg{width:18px;height:18px;vertical-align:-4px;color:#0A84FF}
+
+/* ---- v2 ---- */
+.tab{position:relative}
+.tbadge{position:absolute;top:6px;left:calc(50% - 22px);background:var(--bad);color:#fff;font-size:10.5px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+.grid{grid-template-columns:1fr 1fr 1fr}
+.tile{padding:12px 11px 10px}
+.tile .t{font-size:11.5px;gap:5px}
+.tile .t i{width:24px;height:24px}
+.tile .v{font-size:18px}
+.h-ic{display:inline-flex;align-items:center;gap:7px}
+.h-ic svg{width:18px;height:18px;color:var(--teal)}
+.link{border:0;background:none;color:var(--teal);font-weight:600;font-size:13px;cursor:pointer;padding:4px}
+.link.danger{color:var(--bad)}
+.ann-item{padding:10px 12px;border-radius:14px;background:#F7F5F0;margin-top:8px;font-size:14px;white-space:pre-wrap}
+.ann-item.pin{background:var(--gold-l);border:1px solid #EBD9B4}
+.card.ann-item{margin-top:0}
+.ch-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.ch-row{display:grid;grid-template-columns:86px 1fr auto;align-items:center;gap:10px;padding:7px 0}
+.ch-row .track{margin:0}
+.ch-row.done .track>span{background:linear-gradient(90deg,var(--gold),#DDBE84)}
+.ch-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{font-size:11px;background:var(--teal);color:#fff;border-radius:6px;padding:1px 7px;margin-inline-start:6px;font-weight:500}
+.segs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;overflow-x:auto}
+.seg{flex:1;border:0;background:none;padding:9px 6px;border-radius:12px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
+.seg.on{background:var(--teal);color:#fff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu-item{position:relative;text-align:right;border:0;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-height:122px}
+.menu-item i{width:40px;height:40px;border-radius:13px;background:var(--teal-l);color:var(--teal);display:grid;place-items:center;margin-bottom:6px}
+.menu-item i svg{width:21px;height:21px}
+.menu-item b{font-size:15px}
+.menu-item small{color:var(--muted);font-size:12px;line-height:1.4}
+.dot{position:absolute;top:12px;left:12px;background:var(--bad);color:#fff;font-size:11px;min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;padding:0 6px}
+.dot.warn{background:var(--warn)}
+.backbtn{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:8px 12px;font-weight:600;color:var(--teal);cursor:pointer;margin-bottom:6px}
+.backbtn svg{width:18px;height:18px}
+.subt{margin:30px 4px 12px;font-size:21px}
+.sec{margin:18px 4px 10px;font-size:15px}
+.offer .of-top,.of-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.of-top b{font-size:15px}
+.price{font-weight:700;color:var(--teal-d);font-size:18px;white-space:nowrap}
+.price small{font-size:11px;color:var(--muted);font-weight:500}
+.of-d{margin-top:6px;color:#3A4A50;font-size:14px}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:12px;outline:none}
+.search:focus{border-color:var(--teal)}
+.g-meta{display:flex;gap:6px;margin:8px 0 2px;flex-wrap:wrap}
+.pill.gold{background:var(--gold-l);color:#8A6A2E}
+.g-row{display:flex;gap:10px;font-size:13.5px;padding-top:6px}
+.g-row .muted{min-width:64px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.st-row:first-of-type{border-top:0}
+.st-n{min-width:0}.st-n b{display:block;font-size:14px}.st-n small{font-size:12px}
+.st-q{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.qty{font-weight:700;font-size:17px}
+.cov{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--teal-l);color:var(--teal-d);font-weight:600}
+.cov.bad{background:#FBE4E1;color:var(--bad)}.cov.warn{background:#FCEBD8;color:var(--warn)}
+.form{display:flex;flex-direction:column;gap:10px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
+.form input,.form select,.form textarea,.reply-in{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;background:#fff;color:var(--ink);outline:none;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--teal)}
+.form .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.form .chk input{width:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.primary{background:var(--teal);color:#fff;height:50px;font-size:16px}
+.btn.primary svg{width:20px;height:20px}
+.btn.ok{background:var(--good);color:#fff;height:44px;font-size:15px}
+.btn.no{background:#F3E3E1;color:var(--bad);height:44px;font-size:15px}
+.btn:disabled{opacity:.6}
+.decide{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.st{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.st.good{background:#E3F5EC;color:var(--good)}.st.bad{background:#FBE4E1;color:var(--bad)}.st.wait{background:var(--gold-l);color:#8A6A2E}
+.reply{margin-top:8px;font-size:13.5px;background:#F7F5F0;padding:8px 10px;border-radius:10px}
+@media (max-width:360px){.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -194,7 +266,7 @@ button,input{font:inherit;color:inherit}
     <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>مبيعاتي</button>
     <button class="tab" data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>الفريق</button>
     <button class="tab" data-tab="sched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>جدولي</button>
-    <button class="tab" data-tab="branch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الفرع</button>
+    <button class="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>المزيد<span id="moreBadge" class="tbadge hidden num">0</span></button>
   </nav>
 </section>
 
@@ -274,10 +346,23 @@ function toast(t){ const el=document.createElement("div"); el.className="toast";
 
 /* ---------- الواجهة ---------- */
 function showApp(){ $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); render(); }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ TAB=t.dataset.tab; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0,behavior:"smooth"}); });
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ TAB=t.dataset.tab; SUB=null; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0,behavior:"smooth"}); });
 
 function greeting(){ const h=new Date().getHours(); return h<12?"صباح الخير ☀️":(h<17?"يومك سعيد":"مساء الخير 🌙"); }
 function firstName(n){ return String(n||"").split(" ")[0]; }
+
+let SUB=null; // صفحة فرعية داخل "المزيد"
+let TEAM_METRIC="pct";
+
+async function post(body){
+  const a=store.get("sultana-auth"); if(!a) return null;
+  if(!API_URL){ toast("هذي نسخة تجريبية"); return null; }
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...body,id:a.id,pin:a.pin})});
+  const d=await r.json();
+  if(d.ok){ DATA=d; store.set("sultana-cache",d); render(); }
+  else toast(d.error||"صار خطأ، حاول مرة ثانية");
+  return d;
+}
 
 function render(){
   const d=DATA; if(!d) return;
@@ -287,8 +372,16 @@ function render(){
   const chips=[`<span class="chip">${esc(d.me.title||"")}</span>`,`<span class="chip">${esc(d.month)}</span>`];
   if(d.demo) chips.push(`<span class="chip gold">نسخة تجريبية</span>`);
   $("#chips").innerHTML=chips.join("");
+  const pend=(d.requests||[]).filter(r=>/قيد/.test(r.status||"")).length;
+  const mb=$("#moreBadge"); if(mb){ const n=d.me.supervisor?pend:0; mb.textContent=n; mb.classList.toggle("hidden",!n); }
   const v=$("#view"); v.className="content view"; void v.offsetWidth;
-  v.innerHTML = TAB==="home"?homeView(d):TAB==="team"?teamView(d):TAB==="sched"?schedView(d):branchView(d);
+  let html;
+  if(TAB==="home") html=homeView(d);
+  else if(TAB==="team") html=teamView(d);
+  else if(TAB==="sched") html=schedView(d);
+  else html = SUB ? subView(d,SUB) : moreView(d);
+  v.innerHTML=html;
+  bindView();
   requestAnimationFrame(()=>{ document.querySelectorAll("[data-w]").forEach(el=>el.style.width=el.dataset.w);
     document.querySelectorAll("[data-h]").forEach(el=>el.style.height=el.dataset.h);
     document.querySelectorAll("[data-off]").forEach(el=>el.style.strokeDashoffset=el.dataset.off); });
@@ -300,27 +393,59 @@ function ring(p,label,center){
   <circle class="fg" cx="74" cy="74" r="${R}" fill="none" stroke-width="13" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg>
   <div class="center"><div class="pct num">${center}</div><div class="lbl">${label}</div></div></div>`;
 }
+const I=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICON={
-  inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>',
-  avg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
-  mk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg>',
-  day:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>'
+  inv:I('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/>'),
+  avg:I('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'),
+  mk:I('<path d="M9 3h6l-1 7h-4z"/><rect x="8" y="10" width="8" height="11" rx="2"/>'),
+  day:I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
+  gift:I('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>'),
+  today:I('<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3.5"/>'),
+  branch:I('<path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  offer:I('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  book:I('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+  box:I('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'),
+  req:I('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/>'),
+  mega:I('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  back:I('<path d="M9 18l6-6-6-6"/>'),
+  star:I('<path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z"/>')
 };
 function tile(icon,t,v,sub){ return `<div class="tile"><div class="t"><i>${ICON[icon]}</i>${t}</div><div class="v num">${v}${sub?` <small>${sub}</small>`:""}</div></div>`; }
+function todayRow(d){ const t=d.today||new Date().toISOString().slice(0,10); return (d.daily||[]).find(r=>r.date===t)||null; }
+
+/* ---------- الإعلانات (مختصرة) ---------- */
+function annCard(d,limit){
+  const list=(d.announcements||[]).slice(0,limit);
+  if(!list.length) return "";
+  return `<div class="card ann"><h3><span class="h-ic">${ICON.mega} إعلانات المشرف</span>${(d.announcements||[]).length>limit?`<button class="link" data-go="ann">الكل</button>`:""}</h3>
+    ${list.map(a=>`<div class="ann-item ${a.pinned?"pin":""}"><div>${esc(a.text)}</div><small class="muted num">${a.pinned?"📌 ":""}${esc(a.date)}</small></div>`).join("")}</div>`;
+}
+/* ---------- تحدي اليوم ---------- */
+function challengeCard(d){
+  const c=d.challenge; if(!c) return d.me.supervisor?`<div class="card"><h3><span class="h-ic">${ICON.star} تحدي اليوم</span><button class="link" data-go="chal">حط تحدي</button></h3><div class="muted" style="font-size:13.5px">ما فيه تحدي لليوم.</div></div>`:"";
+  const T=+c.target||0; const unit=c.metric==="المبيعات"||c.metric==="المكياج"?" ريال":"";
+  const rows=(c.progress||[]).slice().sort((a,b)=>b.value-a.value).map(p=>{ const done=T&&p.value>=T; const me=String(p.id)===String(d.me.id);
+    return `<div class="ch-row ${done?"done":""}"><span class="ch-name">${esc(firstName(p.name))}${me?' <span class="me">أنت</span>':""}</span>
+      <div class="track"><span style="width:0" data-w="${T?Math.min(100,p.value/T*100):0}%"></span></div>
+      <b class="num">${fmt(p.value)}${T?` / ${fmt(T)}`:""}${done?" ⭐":""}</b></div>`; }).join("");
+  return `<div class="card chal"><h3><span class="h-ic">${ICON.star} تحدي اليوم</span>${d.me.supervisor?`<button class="link" data-go="chal">تعديل</button>`:""}</h3>
+    <div class="ch-title">${esc(c.title)}</div><div class="muted" style="font-size:12.5px;margin:-2px 0 8px">المقياس: ${esc(c.metric)}${unit?` (${unit.trim()})`:""} · يتحدث مع كل تحديث للمبيعات</div>${rows}</div>`;
+}
 
 function homeView(d){
   const m=d.mine||{}; const T=Number(m.target)||0, S=Number(m.sales)||0;
   const p=T?S/T:null, rem=T?Math.max(0,T-S):null;
   const perDay=(T&&d.daysLeft>0)?Math.ceil(rem/d.daysLeft):null;
-  const avg=m.invoices?S/m.invoices:null;
+  const avg=m.invoices?S/m.invoices:null; const tr=todayRow(d);
   let status;
   if(!T) status=`<span class="badge gold">هدف الشهر لم يُحدَّد بعد</span>`;
   else if(S>=T) status=`<span class="badge good">🎉 تم تحقيق الهدف</span>`;
   else if(perDay) status=`<span class="badge">تحتاج <b class="num">${fmt(perDay)}</b> ريال يوميًا</span>`;
   else status=`<span class="badge">باقي <b class="num">${fmt(rem)}</b> ريال</span>`;
-  const team=(d.team||[]).filter(x=>Number(x.target)>0).map(x=>({...x,p:x.sales/x.target})).sort((a,b)=>b.p-a.p);
+  const team=(d.team||[]).map(x=>({...x,v:Number(x.target)>0?x.sales/x.target:x.sales})).sort((a,b)=>b.v-a.v);
   const myRank=team.findIndex(x=>String(x.id)===String(d.me.id))+1;
   return `
+  ${annCard(d,2)}
   <div class="card">
     <div class="ring-wrap">
       ${ring(p, T?"من الهدف":"المبيعات", T?pctTxt(p):fmt(S))}
@@ -333,9 +458,12 @@ function homeView(d){
       </div>
     </div>
   </div>
+  ${challengeCard(d)}
   <div class="grid">
+    ${tile("today","مبيعات اليوم",tr?fmt(tr.sales):"0","ريال")}
     ${tile("inv","الفواتير",fmt(m.invoices))}
     ${tile("avg","متوسط الفاتورة",avg?fmt(avg):"—","ريال")}
+    ${tile("gift","البكجات",fmt(m.bundles))}
     ${tile("mk","المكياج",fmt(m.makeup),"ريال")}
     ${tile("day","ترتيبك",myRank?myRank:"—",myRank?`من ${team.length}`:"")}
   </div>
@@ -344,25 +472,31 @@ function homeView(d){
 }
 function bars(rows){
   if(!rows.length) return `<div class="empty">ما فيه مبيعات مسجلة بعد</div>`;
-  const max=Math.max(1,...rows.map(r=>+r.sales||0)); const today=new Date().toISOString().slice(0,10);
+  const max=Math.max(1,...rows.map(r=>+r.sales||0));
   return `<div class="bars">${rows.map((r,i)=>{ const s=+r.sales||0, dt=new Date(r.date+"T12:00:00");
-    const isLast=i===rows.length-1;
-    return `<div class="bar ${s?"":"zero"} ${isLast?"today":""}"><div class="val num">${s?fmt(s):""}</div><div class="col" style="height:4px" data-h="${Math.max(4,s/max*100)}%"></div><div class="day">${DAYS_SHORT[dt.getDay()]}</div></div>`;}).join("")}</div>`;
+    return `<div class="bar ${s?"":"zero"} ${i===rows.length-1?"today":""}"><div class="val num">${s?fmt(s):""}</div><div class="col" style="height:4px" data-h="${Math.max(4,s/max*100)}%"></div><div class="day">${DAYS_SHORT[dt.getDay()]}</div></div>`;}).join("")}</div>`;
 }
 
 function teamView(d){
+  const M={pct:"نسبة الهدف",sales:"المبيعات",bundles:"البكجات",makeup:"المكياج"};
   const team=(d.team||[]).map(x=>({...x,p:Number(x.target)?x.sales/x.target:null}));
-  team.sort((a,b)=>(b.p??-1)-(a.p??-1)||(b.sales-a.sales));
+  const val=x=>TEAM_METRIC==="pct"?(x.p??-1):(+x[TEAM_METRIC]||0);
+  team.sort((a,b)=>val(b)-val(a));
+  const max=Math.max(1,...team.map(x=>TEAM_METRIC==="pct"?1:(+x[TEAM_METRIC]||0)));
   const showAmt=d.me.supervisor;
-  const rows=team.map((x,i)=>`<div class="rank ${i===0&&x.p!=null?"p1":""}">
-     <div class="pos num">${i===0&&x.p!=null?"🏆":i+1}</div>
-     <div class="who"><b>${esc(x.name)}${String(x.id)===String(d.me.id)?'<span class="me">أنت</span>':""}</b>
-       <div class="track"><span style="width:0" data-w="${Math.min(100,(x.p||0)*100)}%"></span></div>
-       ${showAmt||String(x.id)===String(d.me.id)?`<small class="muted num">${fmt(x.sales)} / ${x.target?fmt(x.target):"—"}</small>`:""}
-     </div>
-     <div class="p num">${pctTxt(x.p)}</div></div>`).join("");
-  return `<div class="card"><h3>ترتيب الفريق <span class="muted">${esc(d.month)}</span></h3>${rows||'<div class="empty">لا توجد بيانات</div>'}</div>
-  <div class="foot">الترتيب حسب نسبة تحقيق الهدف</div>`;
+  const rows=team.map((x,i)=>{ const me=String(x.id)===String(d.me.id);
+    const w=TEAM_METRIC==="pct"?Math.min(100,(x.p||0)*100):((+x[TEAM_METRIC]||0)/max*100);
+    const right=TEAM_METRIC==="pct"?pctTxt(x.p):fmt(x[TEAM_METRIC]);
+    const hasVal=TEAM_METRIC==="pct"?x.p!=null:(+x[TEAM_METRIC]||0)>0;
+    return `<div class="rank ${i===0&&hasVal?"p1":""}">
+     <div class="pos num">${i===0&&hasVal?"🏆":i+1}</div>
+     <div class="who"><b>${esc(x.name)}${me?'<span class="me">أنت</span>':""}</b>
+       <div class="track"><span style="width:0" data-w="${w}%"></span></div>
+       ${TEAM_METRIC==="pct"&&(showAmt||me)?`<small class="muted num">${fmt(x.sales)} / ${x.target?fmt(x.target):"—"}</small>`:""}
+     </div><div class="p num">${right}</div></div>`; }).join("");
+  const segs=Object.entries(M).map(([k,t])=>`<button class="seg ${TEAM_METRIC===k?"on":""}" data-metric="${k}">${t}</button>`).join("");
+  return `<div class="segs">${segs}</div><div class="card"><h3>ترتيب الفريق <span class="muted">${esc(d.month)}</span></h3>${rows||'<div class="empty">لا توجد بيانات</div>'}</div>
+  <div class="foot">${TEAM_METRIC==="pct"?"الترتيب حسب نسبة تحقيق الهدف":"الترتيب حسب "+M[TEAM_METRIC]+" هذا الشهر"}</div>`;
 }
 
 function schedView(d){
@@ -373,7 +507,35 @@ function schedView(d){
       <div class="dn"><b>${esc(s.day)}</b>${s.day===today?'<small>اليوم</small>':""}</div>
       <div class="sh">${off?"إجازة 🌿":esc(s.shift||"دوام")}${time?`<small class="num">${esc(time)}</small>`:(!off?'<small>الوقت يُحدَّد من المشرف</small>':"")}</div>
       <span class="pill">${off?"راحة":"دوام"}</span></div>`; }).join("");
-  return `<div class="week">${rows||'<div class="card empty">الجدول لم يُرفع بعد</div>'}</div><div class="foot" style="margin-top:14px">أي تعديل على الجدول يكون عن طريق المشرف</div>`;
+  return `<div class="week">${rows||'<div class="card empty">الجدول لم يُرفع بعد</div>'}</div>
+  <button class="btn primary" style="margin-top:14px" data-go="req">${ICON.req} طلب إجازة أو تبديل شفت</button>`;
+}
+
+/* ---------- المزيد ---------- */
+function moreView(d){
+  const pend=(d.requests||[]).filter(r=>/قيد/.test(r.status||"")).length;
+  const low=(d.stock||[]).filter(s=>s.days!=null&&s.days<7).length;
+  const items=[
+    ["branch","الفرع","هدف الفرع وترتيبه","branch"],
+    ["offers","العروض","عروض وبكجات الشهر","offer"],
+    ["guide","دليل المنتجات","الأكثر مبيعًا ووش ينباع معه","book"],
+    ["stock","المخزون",low?`${low} منتجات قربت تخلص`:"حالة المخزون","box"],
+    ["req","الطلبات",d.me.supervisor?(pend?`${pend} طلب ينتظر ردك`:"طلبات الموظفين"):"إجازة، تبديل شفت، استئذان","req"],
+    ["ann","الإعلانات",d.me.supervisor?"أضف إعلان للفريق":"كل الإعلانات","mega"],
+  ];
+  if(d.me.supervisor) items.push(["chal","تحدي اليوم","حط تحدي للفريق","star"]);
+  return `<div class="menu">${items.map(([k,t,s,ic])=>`<button class="menu-item" data-go="${k}"><i>${ICON[ic]}</i><b>${t}</b><small>${esc(s)}</small>${k==="req"&&d.me.supervisor&&pend?`<span class="dot num">${pend}</span>`:""}${k==="stock"&&low?`<span class="dot warn num">${low}</span>`:""}</button>`).join("")}</div>`;
+}
+function subHead(t){ return `<button class="backbtn" data-back="1">${ICON.back} رجوع</button><h2 class="subt">${t}</h2>`; }
+function subView(d,k){
+  if(k==="branch") return subHead("الفرع")+branchView(d);
+  if(k==="offers") return subHead("العروض")+offersView(d);
+  if(k==="guide") return subHead("دليل المنتجات")+guideView(d);
+  if(k==="stock") return subHead("المخزون")+stockView(d);
+  if(k==="req") return subHead("الطلبات")+reqView(d);
+  if(k==="ann") return subHead("الإعلانات")+annView(d);
+  if(k==="chal") return subHead("تحدي اليوم")+chalView(d);
+  return moreView(d);
 }
 
 function branchView(d){
@@ -388,9 +550,93 @@ function branchView(d){
     ${tile("avg","متوسط الفاتورة",b.avg?fmt(b.avg):"—","ريال")}
     ${tile("day","نسبة التحويل",b.conversion?pctTxt(b.conversion):"—")}
     ${tile("mk","تحقيق المكياج",b.makeup?pctTxt(b.makeup):"—")}
-    ${tile("inv","عدد الفروع",fmt(b.branches))}
+    ${tile("branch","عدد الفروع",fmt(b.branches))}
   </div>
   <div class="foot">آخر تحديث: ${esc(b.updated||"")}</div>`;
+}
+function offersView(d){
+  const o=d.offers||[];
+  if(!o.length) return `<div class="card empty">ما فيه عروض مضافة</div>`;
+  return o.map(x=>`<div class="card offer"><div class="of-top"><b>${esc(x.name)}</b>${x.price?`<span class="price num">${fmt(x.price)} <small>ريال</small></span>`:""}</div>
+    <div class="of-d">${esc(x.details)}</div>${x.note?`<span class="badge gold" style="margin-top:8px">${esc(x.note)}</span>`:""}</div>`).join("")
+    +`<div class="foot">العروض من نظام نقاط البيع — تأكد من صلاحيتها قبل البيع</div>`;
+}
+function guideView(d){
+  const g=d.guide||[];
+  return `<input class="search" id="gSearch" placeholder="ابحث عن منتج…" autocomplete="off">
+  <div id="gList">${g.map((x,i)=>`<div class="card gitem" data-name="${esc((x.name+" "+x.cat).toLowerCase())}">
+    <div class="of-top"><b>${esc(x.name)}</b><span class="price num">${fmt(x.price)} <small>ريال</small></span></div>
+    <div class="g-meta"><span class="pill">${esc(x.cat)}</span>${i<5?'<span class="pill gold">🔥 الأكثر مبيعًا</span>':""}</div>
+    ${x.desc?`<div class="g-row"><span class="muted">الوصف</span>${esc(x.desc)}</div>`:""}
+    ${x.suits?`<div class="g-row"><span class="muted">يناسب</span>${esc(x.suits)}</div>`:""}
+    ${x.pair?`<div class="g-row"><span class="muted">اقترح معه</span>${esc(x.pair)}</div>`:""}
+  </div>`).join("")}</div>
+  <div class="foot">«اقترح معه» محسوبة من فواتير الفرع: أكثر منتج انباع مع هذا المنتج</div>`;
+}
+function stockView(d){
+  const s=(d.stock||[]).slice().sort((a,b)=>(a.days??999)-(b.days??999));
+  if(!s.length) return `<div class="card empty">ما فيه بيانات مخزون</div>`;
+  return `<div class="card"><h3>منتجات قربت تخلص <span class="muted">حسب البيع آخر 30 يوم</span></h3>
+  ${s.map(x=>{ const lvl=x.days==null?"":x.days<=3?"bad":x.days<=7?"warn":"ok";
+    return `<div class="st-row"><div class="st-n"><b>${esc(x.name)}</b><small class="muted">${esc(x.cat)} · انباع ${fmt(x.sold)} خلال 30 يوم</small></div>
+    <div class="st-q"><span class="qty num">${fmt(x.qty)}</span><span class="cov ${lvl} num">${x.days==null?"—":"يكفي "+x.days+" يوم"}</span></div></div>`; }).join("")}</div>
+  <div class="foot">آخر تحديث للمخزون: ${esc((s[0]||{}).updated||"")}</div>`;
+}
+function statusPill(s){ const c=/مقبول/.test(s)?"good":/مرفوض/.test(s)?"bad":"wait"; return `<span class="st ${c}">${esc(s||"")}</span>`; }
+function reqView(d){
+  const sup=d.me.supervisor; const list=d.requests||[];
+  const form=`<div class="card"><h3>طلب جديد</h3>
+    <form id="reqForm" class="form">
+      <label>نوع الطلب<select name="type"><option>إجازة</option><option>تبديل شفت</option><option>استئذان</option><option>أخرى</option></select></label>
+      <div class="two"><label>من تاريخ<input type="date" name="from" required></label><label>إلى تاريخ<input type="date" name="to"></label></div>
+      <label>التفاصيل<textarea name="details" rows="3" maxlength="400" placeholder="مثال: أبغى أبدّل شفت الخميس مع أسماء"></textarea></label>
+      <button class="btn primary" type="submit">إرسال الطلب</button>
+    </form></div>`;
+  const items=list.map(r=>`<div class="card req">
+    <div class="of-top"><b>${esc(r.type)}${sup?` — ${esc(r.name)}`:""}</b>${statusPill(r.status)}</div>
+    <div class="muted num" style="font-size:13px">${esc(r.from)}${r.to&&r.to!==r.from?" ← "+esc(r.to):""} · أُرسل ${esc(r.date)}</div>
+    ${r.details?`<div class="of-d">${esc(r.details)}</div>`:""}
+    ${r.reply?`<div class="reply">رد المشرف: ${esc(r.reply)}</div>`:""}
+    ${sup&&/قيد/.test(r.status||"")?`<div class="decide"><input class="reply-in" placeholder="رد (اختياري)" data-rid="${esc(r.id)}"><div class="two"><button class="btn ok" data-decide="approved" data-rid="${esc(r.id)}">قبول</button><button class="btn no" data-decide="rejected" data-rid="${esc(r.id)}">رفض</button></div></div>`:""}
+  </div>`).join("");
+  return (sup?"":form)+`<h3 class="sec">${sup?"طلبات الفريق":"طلباتي"}</h3>`+(items||`<div class="card empty">ما فيه طلبات</div>`);
+}
+function annView(d){
+  const sup=d.me.supervisor; const list=d.announcements||[];
+  const form=sup?`<div class="card"><h3>إعلان جديد</h3><form id="annForm" class="form">
+    <textarea name="text" rows="3" maxlength="600" required placeholder="مثال: بكرة جرد الساعة 10 الصباح، الكل يحضر بدري"></textarea>
+    <label class="chk"><input type="checkbox" name="pinned"> تثبيت في الأعلى</label>
+    <button class="btn primary" type="submit">نشر الإعلان</button></form></div>`:"";
+  return form+(list.length?list.map(a=>`<div class="card ann-item ${a.pinned?"pin":""}"><div>${esc(a.text)}</div>
+    <div class="of-top" style="margin-top:6px"><small class="muted num">${a.pinned?"📌 ":""}${esc(a.date)}</small>${sup?`<button class="link danger" data-delann="${a.row}">حذف</button>`:""}</div></div>`).join(""):`<div class="card empty">ما فيه إعلانات</div>`);
+}
+function chalView(d){
+  const c=d.challenge||{};
+  return `<div class="card"><h3>تحدي اليوم للفريق</h3><form id="chalForm" class="form">
+    <label>عنوان التحدي<input name="title" maxlength="120" required value="${esc(c.title||"")}" placeholder="مثال: 3 بكجات لكل واحد"></label>
+    <div class="two"><label>المقياس<select name="metric">${["البكجات","المكياج","المبيعات","الفواتير"].map(m=>`<option ${c.metric===m?"selected":""}>${m}</option>`).join("")}</select></label>
+    <label>الهدف لكل موظف<input name="target" type="number" min="1" required value="${esc(c.target||"")}"></label></div>
+    <button class="btn primary" type="submit">حفظ التحدي</button></form></div>
+    <div class="foot">التقدّم يُحسب تلقائيًا من مبيعات اليوم في Odoo مع كل تحديث</div>`;
+}
+
+function bindView(){
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ TAB="more"; SUB=b.dataset.go; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0}); });
+  document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ SUB=null; render(); });
+  document.querySelectorAll("[data-metric]").forEach(b=>b.onclick=()=>{ TEAM_METRIC=b.dataset.metric; render(); });
+  const gs=$("#gSearch"); if(gs) gs.oninput=()=>{ const q=gs.value.trim().toLowerCase(); document.querySelectorAll(".gitem").forEach(c=>c.style.display=!q||c.dataset.name.includes(q)?"":"none"); };
+  const busy=(f,on)=>{ const b=f.querySelector("button[type=submit]"); if(b){ b.disabled=on; b.dataset.t=b.dataset.t||b.textContent; b.textContent=on?"جاري الإرسال…":b.dataset.t; } };
+  const rf=$("#reqForm"); if(rf) rf.onsubmit=async e=>{ e.preventDefault(); const f=new FormData(rf); busy(rf,true);
+    try{ const r=await post({action:"request",type:f.get("type"),from:f.get("from"),to:f.get("to"),details:f.get("details")}); if(r&&r.ok) toast("تم إرسال الطلب ✓"); }catch(err){ toast("ما قدرنا نرسل، تأكد من الإنترنت"); } finally{ busy(rf,false); } };
+  const af=$("#annForm"); if(af) af.onsubmit=async e=>{ e.preventDefault(); const f=new FormData(af); busy(af,true);
+    try{ const r=await post({action:"announce",text:f.get("text"),pinned:!!f.get("pinned")}); if(r&&r.ok) toast("تم نشر الإعلان ✓"); }catch(err){ toast("ما قدرنا ننشر، تأكد من الإنترنت"); } finally{ busy(af,false); } };
+  const cf=$("#chalForm"); if(cf) cf.onsubmit=async e=>{ e.preventDefault(); const f=new FormData(cf); busy(cf,true);
+    try{ const r=await post({action:"challenge",title:f.get("title"),metric:f.get("metric"),target:f.get("target")}); if(r&&r.ok){ toast("تم حفظ التحدي ✓"); TAB="home"; SUB=null; render(); } }catch(err){ toast("ما قدرنا نحفظ، تأكد من الإنترنت"); } finally{ busy(cf,false); } };
+  document.querySelectorAll("[data-decide]").forEach(b=>b.onclick=async()=>{ const rid=b.dataset.rid; const inp=document.querySelector(`.reply-in[data-rid="${CSS.escape(rid)}"]`);
+    b.disabled=true; try{ const r=await post({action:"decide",reqId:rid,status:b.dataset.decide,reply:inp?inp.value:""}); if(r&&r.ok) toast(b.dataset.decide==="approved"?"تم قبول الطلب ✓":"تم رفض الطلب"); }catch(err){ toast("تعذر الإرسال"); b.disabled=false; } });
+  document.querySelectorAll("[data-delann]").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="تأكيد الحذف؟"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="حذف"; },3000); return; }
+    b.disabled=true; try{ const r=await post({action:"deleteAnnouncement",row:b.dataset.delann}); if(r&&r.ok) toast("تم حذف الإعلان"); }catch(err){ toast("تعذر الحذف"); } });
 }
 
 /* ---------- تشغيل ---------- */
