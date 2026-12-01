@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>سلطانة</title>
+<meta name="theme-color" content="#0B6E79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سلطانة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0B6E79; --teal-d:#074E57; --teal-l:#E3F1F2; --gold:#C8A464; --gold-l:#F6EEDD;
+  --bg:#F5F3EE; --card:#FFFFFF; --ink:#16232A; --muted:#6B7A80; --line:#E7E3DA;
+  --good:#1F9D6B; --warn:#D9822B; --bad:#C8483D;
+  --r:22px; --shadow:0 1px 2px rgba(16,40,46,.05),0 8px 24px rgba(16,40,46,.06);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button,input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.hidden{display:none!important}
+
+/* ---------- login ---------- */
+#login{min-height:100%;display:flex;flex-direction:column;background:linear-gradient(165deg,#0E8290 0%,var(--teal) 45%,var(--teal-d) 100%);color:#fff;padding:calc(var(--safe-t) + 56px) 24px calc(var(--safe-b) + 28px)}
+#login .brand{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:auto;padding-top:24px}
+#login .brand img{width:200px;height:auto}
+#login .brand .branch{font-size:15px;letter-spacing:.5px;opacity:.85;border:1px solid rgba(255,255,255,.35);padding:4px 14px;border-radius:99px}
+#login h1{font-size:26px;margin:40px 0 4px;font-weight:700}
+#login p.sub{margin:0 0 22px;opacity:.8}
+.field{display:block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 16px;margin-bottom:12px;backdrop-filter:blur(6px)}
+.field span{display:block;font-size:12px;opacity:.75}
+.field input{width:100%;background:none;border:0;outline:0;color:#fff;font-size:20px;font-weight:600;padding:2px 0;letter-spacing:2px;text-align:right}
+.field input::placeholder{color:rgba(255,255,255,.4);letter-spacing:0;font-weight:400;font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border:0;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.light{background:#fff;color:var(--teal-d)}
+#loginErr{min-height:22px;color:#FFD7CF;font-size:14px;margin:4px 2px 10px}
+.demo-note{margin-top:14px;text-align:center;font-size:12.5px;opacity:.7}
+
+/* ---------- app shell ---------- */
+#app{min-height:100%;padding-bottom:calc(var(--safe-b) + 92px)}
+.hero{background:linear-gradient(165deg,#0E8290 0%,var(--teal) 50%,var(--teal-d) 100%);color:#fff;padding:calc(var(--safe-t) + 18px) 20px 86px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -60px -120px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(200,164,100,.28),transparent 70%)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.topbar img{height:18px;width:auto;opacity:.95}
+.icon-btn{width:40px;height:40px;border-radius:14px;border:0;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;cursor:pointer}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.hello{margin-top:22px;position:relative;z-index:1}
+.hello small{opacity:.8;font-size:14px}
+.hello h2{margin:2px 0 0;font-size:25px;font-weight:700}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1}
+.chip{font-size:12.5px;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:99px}
+.chip.gold{background:var(--gold);color:#2B2111;font-weight:600}
+
+.content{padding:0 16px;margin-top:-64px;position:relative;z-index:2}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.card h3 .muted{font-weight:400;font-size:12.5px}
+.muted{color:var(--muted)}
+
+/* ring */
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:148px;height:148px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bgc{stroke:var(--teal-l)}
+.ring .fg{stroke:url(#g1);stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct{font-size:27px;font-weight:700;line-height:1;color:var(--teal-d)}
+.ring .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.ring-side{flex:1;min-width:0}
+.big{font-size:26px;font-weight:700;line-height:1.15}
+.big small{font-size:13px;font-weight:500;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}
+.kv:first-of-type{border-top:0}
+.kv b{font-weight:600}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 11px;border-radius:99px;background:var(--teal-l);color:var(--teal-d);font-weight:600}
+.badge.good{background:#E3F5EC;color:var(--good)}
+.badge.gold{background:var(--gold-l);color:#8A6A2E}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tile{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 14px 12px}
+.tile .t{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tile .t i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--teal-l);color:var(--teal)}
+.tile .t i svg{width:15px;height:15px}
+.tile .v{font-size:21px;font-weight:700;margin-top:8px}
+.tile .v small{font-size:12px;font-weight:500;color:var(--muted)}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:18px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar .col{width:100%;max-width:30px;border-radius:9px 9px 5px 5px;background:linear-gradient(180deg,#1A93A0,var(--teal));position:relative;min-height:4px;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bar.zero .col{background:var(--line)}
+.bar.today .col{background:linear-gradient(180deg,#DDBE84,var(--gold))}
+.bar .val{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.bar .day{font-size:11.5px;color:var(--muted)}
+
+/* team */
+.rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rank:first-of-type{border-top:0}
+.rank .pos{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:#F0EEE8;color:var(--muted);flex:none}
+.rank.p1 .pos{background:var(--gold);color:#2B2111}
+.rank .who{flex:1;min-width:0}
+.rank .who b{display:block;font-weight:600;font-size:14.5px}
+.rank .who .me{font-size:11px;background:var(--teal);color:#fff;border-radius:6px;padding:1px 7px;margin-inline-start:6px;font-weight:500}
+.track{height:8px;background:#EFEDE6;border-radius:99px;overflow:hidden;margin-top:6px}
+.track > span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),#1A93A0);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rank .p{font-weight:700;font-size:15px;color:var(--teal-d);min-width:56px;text-align:left}
+
+/* schedule */
+.week{display:flex;flex-direction:column;gap:10px}
+.dayrow{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;border:2px solid transparent}
+.dayrow.today{border-color:var(--teal)}
+.dayrow .dn{width:68px;flex:none}
+.dayrow .dn b{display:block;font-size:15px}
+.dayrow .dn small{color:var(--muted);font-size:12px}
+.dayrow .sh{flex:1;font-weight:600}
+.dayrow .sh small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.dayrow.off{background:#FBF8F1}
+.dayrow.off .sh{color:#8A6A2E}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--teal-l);color:var(--teal-d);font-weight:600}
+.dayrow.off .pill{background:var(--gold-l);color:#8A6A2E}
+
+/* tabbar */
+.tabbar{position:fixed;inset:auto 12px calc(var(--safe-b) + 10px) 12px;height:68px;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-radius:24px;box-shadow:0 10px 30px rgba(16,40,46,.14);display:flex;padding:6px;z-index:10}
+.tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8A979C;font-size:11.5px;font-weight:600;border-radius:18px;cursor:pointer;transition:background .2s,color .2s}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--teal);background:var(--teal-l)}
+
+.view{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin:6px 0 10px}
+.toast{position:fixed;top:calc(var(--safe-t) + 12px);left:50%;transform:translateX(-50%);background:#16232A;color:#fff;padding:10px 16px;border-radius:14px;font-size:13.5px;z-index:50;box-shadow:var(--shadow)}
+.sk{background:linear-gradient(90deg,#ECEAE4 25%,#F5F3EE 50%,#ECEAE4 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:14px}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8A464"/><stop offset="1" stop-color="#0B6E79"/></linearGradient>
+</defs></svg>
+
+<!-- LOGIN -->
+<section id="login" class="hidden">
+  <div class="brand">
+    <img src="logo-white.png" alt="MATCH">
+    <div class="branch">فرع سلطانة</div>
+  </div>
+  <h1>أهلًا بك 👋</h1>
+  <p class="sub">سجّل دخولك لتشوف مبيعاتك وجدولك</p>
+  <form id="loginForm" autocomplete="on">
+    <label class="field"><span>الرقم الوظيفي</span><input id="empId" inputmode="numeric" pattern="[0-9]*" placeholder="مثال: 6617" autocomplete="username" required></label>
+    <label class="field"><span>الرمز السري</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••" autocomplete="current-password" required></label>
+    <div id="loginErr"></div>
+    <button class="btn light" id="loginBtn" type="submit">دخول</button>
+  </form>
+  <div class="demo-note hidden" id="demoNote">نسخة تجريبية: جرّب الرقم 6617 والرمز 0000</div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hidden">
+  <header class="hero">
+    <div class="topbar">
+      <img src="wordmark-white.png" alt="MATCH">
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" id="refreshBtn" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="icon-btn" id="logoutBtn" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </div>
+    </div>
+    <div class="hello"><small id="greet"></small><h2 id="who"></h2></div>
+    <div class="chips" id="chips"></div>
+  </header>
+  <main class="content" id="view"></main>
+  <nav class="tabbar">
+    <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>مبيعاتي</button>
+    <button class="tab" data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>الفريق</button>
+    <button class="tab" data-tab="sched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>جدولي</button>
+    <button class="tab" data-tab="branch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الفرع</button>
+  </nav>
+</section>
+
+<script>
+/* ======== الإعداد: رابط خدمة البيانات (Google Apps Script) ======== */
+const API_URL = "https://script.google.com/macros/s/AKfycbxu93TnuAqQ_CBECT1gv8y0N_Cf4q_I70vhNN0xLE7DvOiUw58OYRXyktgDpfiMtNV2/exec";   // يُعبّأ بعد نشر خدمة البيانات. إذا كان فاضي يشتغل التطبيق بنسخة تجريبية.
+
+const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const DAYS_SHORT = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+const $ = s => document.querySelector(s);
+const fmt = n => (n==null||n==="")?"—":Math.round(Number(n)).toLocaleString("en-US");
+const pctTxt = p => (p==null||isNaN(p))?"—":(Math.round(p*1000)/10)+"%";
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- بيانات تجريبية (لو ما فيه رابط) ---------- */
+const DEMO = {
+  "6617": {pin:"0000"}, "6454": {pin:"0000"}, "6482": {pin:"0000"}
+};
+function demoPayload(id){
+  const staff={"6454":{name:"يحيى خرمي",title:"مشرف الفرع",sup:true},"6617":{name:"أسماء القحطاني",title:"مستشارة مبيعات"},"6482":{name:"عبدالله السليماني",title:"مستشار مبيعات"}};
+  const res={"6454":[27489,34082,149,1871],"6617":[54700,49469,217,4129],"6482":[54700,37852,200,2790],"5698":[54699,21211,109,1002]};
+  const names={"6454":"يحيى خرمي","6617":"أسماء القحطاني","6482":"عبدالله السليماني","5698":"عبدالله السهلي"};
+  const daily={"6454":[1363,1869,75,0,0,1786,1500],"6617":[0,2691,2287,3864,2756,905,796],"6482":[728,1178,920,75,647,565,1079]};
+  const inv={"6454":[6,8,2,0,0,8,9],"6617":[0,12,14,18,13,5,4],"6482":[4,6,5,1,4,3,6]};
+  const off={"6454":["الثلاثاء"],"6617":["الثلاثاء","الأربعاء"],"6482":[]};
+  const r=res[id];
+  return {ok:true,demo:true,month:"نوفمبر 2026",daysLeft:0,updated:"30 نوفمبر 2026",
+    me:{id,name:staff[id].name,title:staff[id].title,supervisor:!!staff[id].sup},
+    mine:{target:r[0],sales:r[1],invoices:r[2],makeup:r[3]},
+    daily:daily[id].map((s,i)=>({date:`2026-11-${24+i}`,sales:s,invoices:inv[id][i]})),
+    schedule:DAYS.map(d=>off[id].includes(d)?{day:d,shift:"إجازة"}:{day:d,shift:"دوام",from:"",to:""}),
+    team:Object.keys(res).map(k=>({id:k,name:names[k],target:res[k][0],sales:res[k][1]})),
+    branch:{month:"نوفمبر 2026",target:191588,sales:140490,rank:2,branches:13,avg:209.7,conversion:.236,makeup:1.231,updated:"30 نوفمبر 2026 (نهائي)"}};
+}
+
+/* ---------- الاتصال ---------- */
+async function fetchData(id,pin){
+  if(!API_URL){
+    await new Promise(r=>setTimeout(r,450));
+    if(!DEMO[id]||DEMO[id].pin!==pin) return {ok:false,error:"الرقم أو الرمز غير صحيح"};
+    return demoPayload(id);
+  }
+  const u=API_URL+"?id="+encodeURIComponent(id)+"&pin="+encodeURIComponent(pin)+"&t="+Date.now();
+  const r=await fetch(u,{redirect:"follow"});
+  return await r.json();
+}
+
+let DATA=null, TAB=store.get("sultana-tab")||"home";
+
+/* ---------- تسجيل الدخول ---------- */
+function showLogin(){ $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); if(!API_URL) $("#demoNote").classList.remove("hidden"); }
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("#empId").value.trim(), pin=$("#pin").value.trim();
+  $("#loginErr").textContent=""; $("#loginBtn").textContent="جاري الدخول…"; $("#loginBtn").disabled=true;
+  try{
+    const d=await fetchData(id,pin);
+    if(!d.ok){ $("#loginErr").textContent=d.error||"تعذر الدخول"; return; }
+    store.set("sultana-auth",{id,pin}); store.set("sultana-cache",d); DATA=d; showApp();
+  }catch(err){ $("#loginErr").textContent="ما قدرنا نوصل للبيانات، تأكد من الإنترنت"; }
+  finally{ $("#loginBtn").textContent="دخول"; $("#loginBtn").disabled=false; }
+});
+$("#logoutBtn").onclick=()=>{ store.del("sultana-auth"); store.del("sultana-cache"); DATA=null; $("#pin").value=""; showLogin(); };
+$("#refreshBtn").onclick=()=>refresh(true);
+
+async function refresh(manual){
+  const a=store.get("sultana-auth"); if(!a) return;
+  const b=$("#refreshBtn"); b.classList.add("spin");
+  try{ const d=await fetchData(a.id,a.pin);
+    if(d.ok){ DATA=d; store.set("sultana-cache",d); render(); if(manual) toast("تم التحديث ✓"); }
+    else if(d.auth===false){ store.del("sultana-auth"); showLogin(); }
+  }catch(e){ if(manual) toast("لا يوجد اتصال، هذي آخر بيانات محفوظة"); }
+  finally{ b.classList.remove("spin"); }
+}
+function toast(t){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+
+/* ---------- الواجهة ---------- */
+function showApp(){ $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); render(); }
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ TAB=t.dataset.tab; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0,behavior:"smooth"}); });
+
+function greeting(){ const h=new Date().getHours(); return h<12?"صباح الخير ☀️":(h<17?"يومك سعيد":"مساء الخير 🌙"); }
+function firstName(n){ return String(n||"").split(" ")[0]; }
+
+function render(){
+  const d=DATA; if(!d) return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===TAB));
+  $("#greet").textContent=greeting();
+  $("#who").textContent=firstName(d.me.name);
+  const chips=[`<span class="chip">${esc(d.me.title||"")}</span>`,`<span class="chip">${esc(d.month)}</span>`];
+  if(d.demo) chips.push(`<span class="chip gold">نسخة تجريبية</span>`);
+  $("#chips").innerHTML=chips.join("");
+  const v=$("#view"); v.className="content view"; void v.offsetWidth;
+  v.innerHTML = TAB==="home"?homeView(d):TAB==="team"?teamView(d):TAB==="sched"?schedView(d):branchView(d);
+  requestAnimationFrame(()=>{ document.querySelectorAll("[data-w]").forEach(el=>el.style.width=el.dataset.w);
+    document.querySelectorAll("[data-h]").forEach(el=>el.style.height=el.dataset.h);
+    document.querySelectorAll("[data-off]").forEach(el=>el.style.strokeDashoffset=el.dataset.off); });
+}
+
+function ring(p,label,center){
+  const R=60,C=2*Math.PI*R, off=C*(1-Math.max(0,Math.min(1,p||0)));
+  return `<div class="ring"><svg viewBox="0 0 148 148"><circle class="bgc" cx="74" cy="74" r="${R}" fill="none" stroke-width="13"/>
+  <circle class="fg" cx="74" cy="74" r="${R}" fill="none" stroke-width="13" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}"/></svg>
+  <div class="center"><div class="pct num">${center}</div><div class="lbl">${label}</div></div></div>`;
+}
+const ICON={
+  inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>',
+  avg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  mk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg>',
+  day:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>'
+};
+function tile(icon,t,v,sub){ return `<div class="tile"><div class="t"><i>${ICON[icon]}</i>${t}</div><div class="v num">${v}${sub?` <small>${sub}</small>`:""}</div></div>`; }
+
+function homeView(d){
+  const m=d.mine||{}; const T=Number(m.target)||0, S=Number(m.sales)||0;
+  const p=T?S/T:null, rem=T?Math.max(0,T-S):null;
+  const perDay=(T&&d.daysLeft>0)?Math.ceil(rem/d.daysLeft):null;
+  const avg=m.invoices?S/m.invoices:null;
+  let status;
+  if(!T) status=`<span class="badge gold">هدف الشهر لم يُحدَّد بعد</span>`;
+  else if(S>=T) status=`<span class="badge good">🎉 تم تحقيق الهدف</span>`;
+  else if(perDay) status=`<span class="badge">تحتاج <b class="num">${fmt(perDay)}</b> ريال يوميًا</span>`;
+  else status=`<span class="badge">باقي <b class="num">${fmt(rem)}</b> ريال</span>`;
+  const team=(d.team||[]).filter(x=>Number(x.target)>0).map(x=>({...x,p:x.sales/x.target})).sort((a,b)=>b.p-a.p);
+  const myRank=team.findIndex(x=>String(x.id)===String(d.me.id))+1;
+  return `
+  <div class="card">
+    <div class="ring-wrap">
+      ${ring(p, T?"من الهدف":"المبيعات", T?pctTxt(p):fmt(S))}
+      <div class="ring-side">
+        <div class="muted" style="font-size:12.5px">مبيعاتك هذا الشهر</div>
+        <div class="big num">${fmt(S)} <small>ريال</small></div>
+        <div style="margin:8px 0 10px">${status}</div>
+        <div class="kv"><span class="muted">الهدف</span><b class="num">${T?fmt(T):"—"}</b></div>
+        <div class="kv"><span class="muted">الباقي</span><b class="num">${rem==null?"—":fmt(rem)}</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid">
+    ${tile("inv","الفواتير",fmt(m.invoices))}
+    ${tile("avg","متوسط الفاتورة",avg?fmt(avg):"—","ريال")}
+    ${tile("mk","المكياج",fmt(m.makeup),"ريال")}
+    ${tile("day","ترتيبك",myRank?myRank:"—",myRank?`من ${team.length}`:"")}
+  </div>
+  <div class="card"><h3>آخر ${(d.daily||[]).length} أيام <span class="muted">المبيعات بالريال</span></h3>${bars(d.daily||[])}</div>
+  <div class="foot">آخر تحديث: ${esc(d.updated||"")}</div>`;
+}
+function bars(rows){
+  if(!rows.length) return `<div class="empty">ما فيه مبيعات مسجلة بعد</div>`;
+  const max=Math.max(1,...rows.map(r=>+r.sales||0)); const today=new Date().toISOString().slice(0,10);
+  return `<div class="bars">${rows.map((r,i)=>{ const s=+r.sales||0, dt=new Date(r.date+"T12:00:00");
+    const isLast=i===rows.length-1;
+    return `<div class="bar ${s?"":"zero"} ${isLast?"today":""}"><div class="val num">${s?fmt(s):""}</div><div class="col" style="height:4px" data-h="${Math.max(4,s/max*100)}%"></div><div class="day">${DAYS_SHORT[dt.getDay()]}</div></div>`;}).join("")}</div>`;
+}
+
+function teamView(d){
+  const team=(d.team||[]).map(x=>({...x,p:Number(x.target)?x.sales/x.target:null}));
+  team.sort((a,b)=>(b.p??-1)-(a.p??-1)||(b.sales-a.sales));
+  const showAmt=d.me.supervisor;
+  const rows=team.map((x,i)=>`<div class="rank ${i===0&&x.p!=null?"p1":""}">
+     <div class="pos num">${i===0&&x.p!=null?"🏆":i+1}</div>
+     <div class="who"><b>${esc(x.name)}${String(x.id)===String(d.me.id)?'<span class="me">أنت</span>':""}</b>
+       <div class="track"><span style="width:0" data-w="${Math.min(100,(x.p||0)*100)}%"></span></div>
+       ${showAmt||String(x.id)===String(d.me.id)?`<small class="muted num">${fmt(x.sales)} / ${x.target?fmt(x.target):"—"}</small>`:""}
+     </div>
+     <div class="p num">${pctTxt(x.p)}</div></div>`).join("");
+  return `<div class="card"><h3>ترتيب الفريق <span class="muted">${esc(d.month)}</span></h3>${rows||'<div class="empty">لا توجد بيانات</div>'}</div>
+  <div class="foot">الترتيب حسب نسبة تحقيق الهدف</div>`;
+}
+
+function schedView(d){
+  const today=DAYS[new Date().getDay()];
+  const rows=(d.schedule||[]).map(s=>{ const off=/إجاز/.test(s.shift||"");
+    const time=(s.from&&s.to)?`${s.from} – ${s.to}`:"";
+    return `<div class="dayrow ${off?"off":""} ${s.day===today?"today":""}">
+      <div class="dn"><b>${esc(s.day)}</b>${s.day===today?'<small>اليوم</small>':""}</div>
+      <div class="sh">${off?"إجازة 🌿":esc(s.shift||"دوام")}${time?`<small class="num">${esc(time)}</small>`:(!off?'<small>الوقت يُحدَّد من المشرف</small>':"")}</div>
+      <span class="pill">${off?"راحة":"دوام"}</span></div>`; }).join("");
+  return `<div class="week">${rows||'<div class="card empty">الجدول لم يُرفع بعد</div>'}</div><div class="foot" style="margin-top:14px">أي تعديل على الجدول يكون عن طريق المشرف</div>`;
+}
+
+function branchView(d){
+  const b=d.branch||{}; const T=+b.target||0, S=+b.sales||0, p=T?S/T:null;
+  return `<div class="card"><div class="ring-wrap">${ring(p,T?"من هدف الفرع":"مبيعات الفرع",T?pctTxt(p):fmt(S))}
+    <div class="ring-side"><div class="muted" style="font-size:12.5px">مبيعات الفرع — ${esc(b.month||d.month)}</div>
+    <div class="big num">${fmt(S)} <small>ريال</small></div>
+    <div style="margin:8px 0 10px">${b.rank?`<span class="badge gold">🏅 الترتيب ${esc(b.rank)} من ${esc(b.branches)}</span>`:`<span class="badge">الترتيب يظهر بعد أول تقرير</span>`}</div>
+    <div class="kv"><span class="muted">هدف الفرع</span><b class="num">${T?fmt(T):"—"}</b></div>
+    <div class="kv"><span class="muted">الباقي</span><b class="num">${T?fmt(Math.max(0,T-S)):"—"}</b></div></div></div></div>
+  <div class="grid">
+    ${tile("avg","متوسط الفاتورة",b.avg?fmt(b.avg):"—","ريال")}
+    ${tile("day","نسبة التحويل",b.conversion?pctTxt(b.conversion):"—")}
+    ${tile("mk","تحقيق المكياج",b.makeup?pctTxt(b.makeup):"—")}
+    ${tile("inv","عدد الفروع",fmt(b.branches))}
+  </div>
+  <div class="foot">آخر تحديث: ${esc(b.updated||"")}</div>`;
+}
+
+/* ---------- تشغيل ---------- */
+(function init(){
+  const a=store.get("sultana-auth"), c=store.get("sultana-cache");
+  if(a&&c){ DATA=c; showApp(); refresh(false); } else showLogin();
+  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
