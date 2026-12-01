@@ -223,6 +223,18 @@ button,input{font:inherit;color:inherit}
 .st.good{background:#E3F5EC;color:var(--good)}.st.bad{background:#FBE4E1;color:var(--bad)}.st.wait{background:var(--gold-l);color:#8A6A2E}
 .reply{margin-top:8px;font-size:13.5px;background:#F7F5F0;padding:8px 10px;border-radius:10px}
 @media (max-width:360px){.grid{grid-template-columns:1fr 1fr}}
+.chips-row{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips-row::-webkit-scrollbar{display:none}
+.chipf{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.chipf.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chipf.note.on{background:var(--gold);border-color:var(--gold);color:#2B2111}
+.gimg{width:100%;height:180px;object-fit:contain;background:#fff;border-radius:14px;margin-bottom:10px}
+.pname{font-size:17px;letter-spacing:.3px}
+.insp{font-size:12.5px;color:var(--muted);margin-top:2px}
+.insp b{color:var(--ink);font-weight:600}
+.ings{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ings span{font-size:12.5px;border:1px solid #E6D7B8;background:#FBF7EE;border-radius:99px;padding:3px 11px}
+.pill.rose{background:#FBE7EC;color:#B3415F}.pill.navy{background:#E3EAF5;color:#2F4C7A}
 </style>
 </head>
 <body>
@@ -518,7 +530,7 @@ function moreView(d){
   const items=[
     ["branch","الفرع","هدف الفرع وترتيبه","branch"],
     ["offers","العروض","عروض وبكجات الشهر","offer"],
-    ["guide","دليل المنتجات","الأكثر مبيعًا ووش ينباع معه","book"],
+    ["guide","دليل العطور","113 عطر: المكونات ولمين تناسب","book"],
     ["stock","المخزون",low?`${low} منتجات قربت تخلص`:"حالة المخزون","box"],
     ["req","الطلبات",d.me.supervisor?(pend?`${pend} طلب ينتظر ردك`:"طلبات الموظفين"):"إجازة، تبديل شفت، استئذان","req"],
     ["ann","الإعلانات",d.me.supervisor?"أضف إعلان للفريق":"كل الإعلانات","mega"],
@@ -530,7 +542,7 @@ function subHead(t){ return `<button class="backbtn" data-back="1">${ICON.back} 
 function subView(d,k){
   if(k==="branch") return subHead("الفرع")+branchView(d);
   if(k==="offers") return subHead("العروض")+offersView(d);
-  if(k==="guide") return subHead("دليل المنتجات")+guideView(d);
+  if(k==="guide") return subHead("دليل العطور")+guideView(d);
   if(k==="stock") return subHead("المخزون")+stockView(d);
   if(k==="req") return subHead("الطلبات")+reqView(d);
   if(k==="ann") return subHead("الإعلانات")+annView(d);
@@ -561,17 +573,41 @@ function offersView(d){
     <div class="of-d">${esc(x.details)}</div>${x.note?`<span class="badge gold" style="margin-top:8px">${esc(x.note)}</span>`:""}</div>`).join("")
     +`<div class="foot">العروض من نظام نقاط البيع — تأكد من صلاحيتها قبل البيع</div>`;
 }
+let CATALOG=null, G_MODE="all", G_GENDER="", G_NOTE="", G_Q="";
+const NOTES={"عود":["عود"],"عنبر":["عنبر","امبر"],"مسك":["مسك"],"فانيلا":["فانيلا","تونكا","كراميل","لوز","حلو"],"زهري":["ورد","ياسمين","زهر","سوسن","توبيروز","فل","بنفسج","ايريس","زنبق","جاردينيا","ماغنوليا"],"حمضي":["برغموت","ليمون","قريب","برتقال","يوسفي","ليم"],"فواكه":["اناناس","توت","تفاح","كمثرى","مانجو","خوخ","باشن","ليتشي","جوز الهند","كرز","فراولة"],"خشبي":["خشب","صندل","ارز","أرز","نجيل","اخشاب","باتشولي"],"حار":["هيل","زعفران","قرفة","فلفل","زنجبيل","قرنفل","جوزة"],"بخوري":["بخور","لبان","جلود","تبغ","دخان"]};
+const normN=s=>String(s||"").toLowerCase().replace(/[؀-ۿ]+/g," ").replace(/\/\s*each/g,"").replace(/^\s*match[\s-]*/,"").replace(/[^a-z0-9]+/g,"").trim();
+const stripAl=s=>String(s).replace(/^ال/,"");
+async function loadCatalog(){ if(CATALOG) return CATALOG; try{ CATALOG=await fetch("perfumes.json").then(r=>r.json()); }catch(e){ CATALOG=[]; } return CATALOG; }
+function noteMatch(p,note){ if(!note) return true; const keys=NOTES[note]||[note]; return p.ing.some(x=>keys.some(k=>stripAl(x).includes(stripAl(k)))); }
 function guideView(d){
-  const g=d.guide||[];
-  return `<input class="search" id="gSearch" placeholder="ابحث عن منتج…" autocomplete="off">
-  <div id="gList">${g.map((x,i)=>`<div class="card gitem" data-name="${esc((x.name+" "+x.cat).toLowerCase())}">
-    <div class="of-top"><b>${esc(x.name)}</b><span class="price num">${fmt(x.price)} <small>ريال</small></span></div>
-    <div class="g-meta"><span class="pill">${esc(x.cat)}</span>${i<5?'<span class="pill gold">🔥 الأكثر مبيعًا</span>':""}</div>
-    ${x.desc?`<div class="g-row"><span class="muted">الوصف</span>${esc(x.desc)}</div>`:""}
-    ${x.suits?`<div class="g-row"><span class="muted">يناسب</span>${esc(x.suits)}</div>`:""}
-    ${x.pair?`<div class="g-row"><span class="muted">اقترح معه</span>${esc(x.pair)}</div>`:""}
-  </div>`).join("")}</div>
-  <div class="foot">«اقترح معه» محسوبة من فواتير الفرع: أكثر منتج انباع مع هذا المنتج</div>`;
+  if(!CATALOG){ loadCatalog().then(()=>{ if(TAB==="more"&&SUB==="guide") render(); }); return `<div class="card empty">جاري تحميل الدليل…</div>`; }
+  const sales=d.guide||[]; const sm={}; sales.forEach((x,i)=>{ sm[normN(x.name)]={...x,rank:i+1}; });
+  const segs=`<div class="segs"><button class="seg ${G_MODE==="all"?"on":""}" data-gmode="all">كل العطور (${CATALOG.length})</button><button class="seg ${G_MODE==="top"?"on":""}" data-gmode="top">الأكثر مبيعًا</button></div>`;
+  if(G_MODE==="top"){
+    return segs+sales.map((x,i)=>{ const c=CATALOG.find(p=>normN(p.n)===normN(x.name));
+      return `<div class="card gitem">${c?`<img class="gimg" loading="lazy" src="${esc(c.img)}" alt="">`:""}
+      <div class="of-top"><b>${i+1}. ${esc(x.name)}</b><span class="price num">${fmt(x.price)} <small>ريال</small></span></div>
+      <div class="g-meta"><span class="pill">${esc(x.cat)}</span>${c?`<span class="pill">${esc(c.g)}</span>`:""}</div>
+      ${c&&c.d?`<div class="of-d">${esc(c.d)}</div>`:""}
+      ${x.pair?`<div class="g-row"><span class="muted">اقترح معه</span>${esc(x.pair)}</div>`:""}</div>`; }).join("")
+      +`<div class="foot">الترتيب من مبيعات الفرع آخر 30 يوم · «اقترح معه» أكثر منتج انباع معه في نفس الفاتورة</div>`;
+  }
+  const gs=["","رجالي","نسائي","للجنسين"].map(g=>`<button class="chipf ${G_GENDER===g?"on":""}" data-gg="${g}">${g||"الكل"}</button>`).join("");
+  const ns=Object.keys(NOTES).map(n=>`<button class="chipf note ${G_NOTE===n?"on":""}" data-gn="${n}">${n}</button>`).join("");
+  const q=G_Q.trim().toLowerCase();
+  const list=CATALOG.filter(p=>(!G_GENDER||p.g===G_GENDER)&&noteMatch(p,G_NOTE)&&(!q||(p.n+" "+p.i+" "+p.b+" "+p.ing.join(" ")+" "+p.d).toLowerCase().includes(q)));
+  return segs+`<input class="search" id="gSearch" placeholder="ابحث باسم العطر أو المكوّن أو الماركة…" autocomplete="off" value="${esc(G_Q)}">
+  <div class="chips-row">${gs}</div><div class="chips-row">${ns}</div>
+  <div class="muted" style="font-size:12.5px;margin:2px 4px 10px">${list.length} عطر${G_NOTE?` · نوتة ${esc(G_NOTE)}`:""}</div>
+  ${list.map(p=>{ const s=sm[normN(p.n)];
+    return `<div class="card gitem perf"><img class="gimg" loading="lazy" src="${esc(p.img)}" alt="">
+    <div class="of-top"><b class="pname">${esc(p.n)}</b><span class="pill ${p.g==="نسائي"?"rose":p.g==="رجالي"?"navy":""}">${esc(p.g)}</span></div>
+    ${p.i&&!/^مجموعة/.test(p.b)?`<div class="insp">مستوحى من: <b>${esc(p.i)}</b> · ${esc(p.b)}</div>`:`<div class="insp">${esc(p.b)}</div>`}
+    ${s?`<div class="g-meta"><span class="pill gold">🔥 رقم ${s.rank} مبيعًا في الفرع</span></div>`:""}
+    <div class="of-d">${esc(p.d)}</div>
+    <div class="ings">${p.ing.map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+    ${s&&s.pair?`<div class="g-row"><span class="muted">اقترح معه</span>${esc(s.pair)}</div>`:""}</div>`; }).join("")||`<div class="card empty">ما فيه عطر يطابق البحث</div>`}
+  <div class="foot">المصدر: دليل العطور — نوفمبر 2026</div>`;
 }
 function stockView(d){
   const s=(d.stock||[]).slice().sort((a,b)=>(a.days??999)-(b.days??999));
@@ -624,7 +660,10 @@ function bindView(){
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ TAB="more"; SUB=b.dataset.go; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0}); });
   document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ SUB=null; render(); });
   document.querySelectorAll("[data-metric]").forEach(b=>b.onclick=()=>{ TEAM_METRIC=b.dataset.metric; render(); });
-  const gs=$("#gSearch"); if(gs) gs.oninput=()=>{ const q=gs.value.trim().toLowerCase(); document.querySelectorAll(".gitem").forEach(c=>c.style.display=!q||c.dataset.name.includes(q)?"":"none"); };
+  const gs=$("#gSearch"); if(gs){ gs.oninput=()=>{ G_Q=gs.value; clearTimeout(gs._t); gs._t=setTimeout(()=>{ const pos=gs.selectionStart; render(); const n=$("#gSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} } },250); }; }
+  document.querySelectorAll("[data-gmode]").forEach(b=>b.onclick=()=>{ G_MODE=b.dataset.gmode; render(); });
+  document.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{ G_GENDER=b.dataset.gg; render(); });
+  document.querySelectorAll("[data-gn]").forEach(b=>b.onclick=()=>{ G_NOTE=G_NOTE===b.dataset.gn?"":b.dataset.gn; render(); });
   const busy=(f,on)=>{ const b=f.querySelector("button[type=submit]"); if(b){ b.disabled=on; b.dataset.t=b.dataset.t||b.textContent; b.textContent=on?"جاري الإرسال…":b.dataset.t; } };
   const rf=$("#reqForm"); if(rf) rf.onsubmit=async e=>{ e.preventDefault(); const f=new FormData(rf); busy(rf,true);
     try{ const r=await post({action:"request",type:f.get("type"),from:f.get("from"),to:f.get("to"),details:f.get("details")}); if(r&&r.ok) toast("تم إرسال الطلب ✓"); }catch(err){ toast("ما قدرنا نرسل، تأكد من الإنترنت"); } finally{ busy(rf,false); } };
