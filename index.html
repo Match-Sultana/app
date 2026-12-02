@@ -253,6 +253,17 @@ button,input{font:inherit;color:inherit}
 .qz-mini{display:flex;gap:10px;align-items:center;text-align:start;margin-top:10px}.qz-mini img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #EEF1F2;flex:none}
 .qz-score{font-size:54px;font-weight:800;color:var(--teal);line-height:1}.qz-score small{font-size:22px;color:var(--muted)}
 .qz-rev{text-align:start;margin-top:14px;padding-top:12px;border-top:1px solid #EEF1F2}
+.sold-home{background:linear-gradient(120deg,var(--teal-l,#E3F0F0),#fff)}.sold-home i{background:var(--teal)}
+.sold-seg{display:flex;background:#fff;border-radius:14px;padding:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}.sold-seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.sold-seg button.on{background:var(--teal);color:#fff}
+.sold-days{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}.sold-days::-webkit-scrollbar{display:none}
+.sold-days button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit}.sold-days button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.sold-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.sold-k>div{background:#F6F8F8;border-radius:12px;padding:10px;text-align:center}.sold-k b{display:block;font-size:20px}.sold-k small{color:var(--muted);font-size:12px}
+.sold-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid #F0F2F2}.sp:last-child{border-bottom:0}
+.sp-n{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}.sp-n small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.sp-q{text-align:end}.sp-q b{display:block;font-size:17px;color:var(--teal-d,#0E5257)}.sp-q small{color:var(--muted);font-size:11.5px}
+.sp-bar{grid-column:1/-1;height:5px;background:#F0F3F3;border-radius:9px;overflow:hidden}.sp-bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+.sold-bn{margin-top:10px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -490,6 +501,7 @@ function homeView(d){
     </div>
   </div>
   ${challengeCard(d)}
+  ${soldHomeCard(d)}
   ${quizHomeCard(d)}
   <div class="grid">
     ${tile("today","مبيعات اليوم",tr?fmt(tr.sales):"0","ريال")}
@@ -553,6 +565,7 @@ function moreView(d){
     ["guide","دليل العطور","113 عطر: المكونات ولمين تناسب","book"],
     ["stock","المخزون",low?`${low} منتجات قربت تخلص`:"حالة المخزون","box"],
     ["req","الطلبات",d.me.supervisor?(pend?`${pend} طلب ينتظر ردك`:"طلبات الموظفين"):"إجازة، تبديل شفت، استئذان","req"],
+    ["sold","وش بعت","منتجاتك اليوم وخلال الشهر","box"],
     ["train","التدريب",(d.quiz&&d.quiz.today==null)?"اختبار اليوم جاهز 🎯":"اختبار العطور والترتيب","quiz"],
     ["ann","الإعلانات",d.me.supervisor?"أضف إعلان للفريق":"كل الإعلانات","mega"],
   ];
@@ -570,6 +583,7 @@ function subView(d,k){
   if(k==="ann") return subHead("الإعلانات")+annView(d);
   if(k==="chal") return subHead("تحدي اليوم")+chalView(d);
   if(k==="train") return subHead("التدريب")+trainView(d);
+  if(k==="sold") return subHead("وش بعت")+soldView(d);
   return moreView(d);
 }
 
@@ -762,7 +776,65 @@ function bindQuiz(){
   document.querySelectorAll("[data-qdone]").forEach(b=>b.onclick=()=>{ QZ=null; render(); window.scrollTo({top:0}); });
 }
 
+
+/* ---------- وش بعت: منتجات الموظف ---------- */
+let SOLD={mode:"day",day:null};
+const MONTHS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const GORD=["عطور","بوكسات عطور","مكياج","بوكسات مكياج","بودي سبراي","معطرات","عطر صلب"];
+const cleanP=n=>String(n).replace(/\/\s*each/ig,"").replace(/\s+/g," ").trim();
+function riyToday(d){ return d.today||new Date(Date.now()+3*3600e3).toISOString().slice(0,10); }
+function dayLabel(ds){ const t=new Date(ds+"T12:00:00Z"); return `${DAYS[t.getUTCDay()]} ${t.getUTCDate()} ${MONTHS_AR[t.getUTCMonth()]}`; }
+function soldHomeCard(d){
+  const rows=(d.myProducts||[]).filter(r=>r[0]===riyToday(d)&&r[2]!=="بكجات"); if(!d.myProducts) return "";
+  const q=rows.reduce((a,r)=>a+r[3],0), top=rows.slice().sort((a,b)=>b[3]-a[3])[0];
+  return `<div class="card qz-home sold-home" data-go="sold"><i>${ICON.box}</i><div><b>وش بعت اليوم</b><small>${q?`<span class="num">${fmt(q)}</span> قطعة · الأكثر: ${esc(cleanP(top[1]))}`:"ما فيه مبيعات مسجلة اليوم للحين"}</small></div><span class="qz-go">التفاصيل ←</span></div>`;
+}
+function prodTable(rows){
+  if(!rows.length) return `<div class="empty">ما فيه مبيعات</div>`;
+  const mx=Math.max(1,...rows.map(r=>r[3]));
+  return rows.map(r=>`<div class="sp"><div class="sp-n">${esc(cleanP(r[1]))}${r[2]!=="عطور"?`<small>${esc(r[2])}</small>`:""}</div><div class="sp-q"><b class="num">${fmt(r[3])}</b><small class="num">${r[2]==="بكجات"?"":fmt(r[4])+" ريال"}</small></div><div class="sp-bar"><i style="width:${r[3]/mx*100}%"></i></div></div>`).join("");
+}
+function groupChips(rows){
+  const g={}; rows.forEach(r=>{ g[r[2]]=(g[r[2]]||0)+r[3]; });
+  return `<div class="sold-chips">${GORD.filter(k=>g[k]).map(k=>`<span class="badge">${k} <b class="num">${fmt(g[k])}</b></span>`).join("")}${g["بكجات"]?`<span class="badge gold">بكجات <b class="num">${fmt(g["بكجات"])}</b></span>`:""}</div>`;
+}
+function soldView(d){
+  const all=d.myProducts||[], today=riyToday(d), ym=today.slice(0,7);
+  if(!d.myProducts) return `<div class="card empty">جاري التحميل… اسحب للتحديث</div>`;
+  const days=[...new Set(all.filter(r=>r[0].slice(0,7)===ym).map(r=>r[0]))].sort().reverse();
+  if(!days.includes(today)) days.unshift(today);
+  if(!SOLD.day||!days.includes(SOLD.day)) SOLD.day=today;
+  const seg=`<div class="sold-seg"><button class="${SOLD.mode==="day"?"on":""}" data-smode="day">يومي</button><button class="${SOLD.mode==="month"?"on":""}" data-smode="month">هذا الشهر</button></div>`;
+  if(SOLD.mode==="day"){
+    const rows=all.filter(r=>r[0]===SOLD.day).sort((a,b)=>b[3]-a[3]); const prod=rows.filter(r=>r[2]!=="بكجات"), bn=rows.filter(r=>r[2]==="بكجات");
+    const dr=(d.daily||[]).find(r=>r.date===SOLD.day);
+    const chips=`<div class="sold-days">${days.map(ds=>`<button class="${ds===SOLD.day?"on":""}" data-sday="${ds}">${ds===today?"اليوم":`<span class="num">${+ds.slice(8)}</span> ${DAYS_SHORT[new Date(ds+"T12:00:00Z").getUTCDay()]}`}</button>`).join("")}</div>`;
+    return seg+chips+`<div class="card"><h3>${dayLabel(SOLD.day)}</h3>
+      <div class="sold-k"><div><b class="num">${fmt(dr?dr.sales:prod.reduce((a,r)=>a+r[4],0))}</b><small>ريال</small></div><div><b class="num">${fmt(dr?dr.invoices:0)}</b><small>فاتورة</small></div><div><b class="num">${fmt(prod.reduce((a,r)=>a+r[3],0))}</b><small>قطعة</small></div></div>
+      ${groupChips(rows)}${prodTable(prod)}
+      ${bn.length?`<div class="sold-bn"><b>البكجات:</b> ${bn.map(r=>`${esc(cleanP(r[1]))} <span class="num">×${fmt(r[3])}</span>`).join("، ")}</div>`:""}
+      <p class="muted" style="font-size:12px;margin-top:10px">تتحدث كل ساعة من Odoo · المبالغ قبل الخصم</p></div>`;
+  }
+  const m=all.filter(r=>r[0].slice(0,7)===ym), agg={};
+  m.forEach(r=>{ const k=cleanP(r[1]); const a=agg[k]=agg[k]||[ym,r[1],r[2],0,0]; a[3]+=r[3]; a[4]+=r[4]; });
+  const list=Object.values(agg).sort((a,b)=>b[3]-a[3]), prod=list.filter(r=>r[2]!=="بكجات"), bn=list.filter(r=>r[2]==="بكجات");
+  const perf=prod.filter(r=>r[2]==="عطور"), other=prod.filter(r=>r[2]!=="عطور");
+  const pcs=prod.reduce((a,r)=>a+r[3],0), dd=new Set(m.map(r=>r[0])).size;
+  return seg+`<div class="card"><h3>${MONTHS_AR[+ym.slice(5)-1]} ${ym.slice(0,4)}</h3>
+    <div class="sold-k"><div><b class="num">${fmt(pcs)}</b><small>قطعة</small></div><div><b class="num">${fmt(perf.length)}</b><small>عطر مختلف</small></div><div><b class="num">${dd?fmt(pcs/dd):0}</b><small>قطعة باليوم</small></div></div>
+    ${groupChips(list)}</div>
+    <div class="card"><h3>العطور <span class="muted">${fmt(perf.reduce((a,r)=>a+r[3],0))} قطعة</span></h3>${prodTable(perf)}</div>
+    ${other.length?`<div class="card"><h3>باقي المنتجات</h3>${prodTable(other)}</div>`:""}
+    ${bn.length?`<div class="card"><h3>البكجات</h3>${prodTable(bn)}</div>`:""}`;
+}
+function bindSold(){
+  document.querySelectorAll("[data-smode]").forEach(b=>b.onclick=()=>{ SOLD.mode=b.dataset.smode; render(); });
+  document.querySelectorAll("[data-sday]").forEach(b=>b.onclick=()=>{ SOLD.day=b.dataset.sday; render(); });
+  const on=document.querySelector(".sold-days .on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
+}
+
 function bindView(){
+  bindSold();
   bindQuiz();
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ TAB="more"; SUB=b.dataset.go; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0}); });
   document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ SUB=null; render(); });
