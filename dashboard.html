@@ -98,6 +98,13 @@ tr:last-child td{border-bottom:0}
 @media(max-width:640px){.prow{grid-template-columns:1fr auto!important;row-gap:4px}.prow .n{white-space:normal!important;overflow:visible!important}.prow .t{grid-column:1/-1;order:3}.pidx{grid-template-columns:22px 1fr auto!important}}
 .plist{max-height:640px;overflow-y:auto;padding-left:4px}
 @media print{.plist{max-height:none}}
+.sumcard{border-top:4px solid var(--gold);margin-bottom:14px}
+.sumk{margin-bottom:12px}.sumk .l{font-size:12px;color:var(--muted)}.sumk .v{font-size:22px;font-weight:700}.sumk .v small{font-size:12px;color:var(--muted);font-weight:400}
+.g3{grid-template-columns:repeat(3,1fr)}
+.sumtxt{margin-top:12px}.sumtxt summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:13.5px}
+.sumtxt pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.9;background:#F6F8F8;border-radius:10px;padding:12px;margin:8px 0 0}
+.copybtn{margin-top:10px;border:0;background:var(--teal);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;font-family:inherit}
+@media print{.copybtn,.sumtxt{display:none}}
 </style>
 </head>
 <body>
@@ -261,6 +268,7 @@ function render(){
   const M=model(MONTH); if(!M){ $("#main").innerHTML='<div class="card empty">لا توجد بيانات لهذا الشهر</div>'; return; }
   $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):pageProducts(M);
   bindEmp();
+  const cb=$("#copySum"); if(cb) cb.onclick=async()=>{ try{ await navigator.clipboard.writeText(window.__sum||""); cb.textContent="تم النسخ ✓"; setTimeout(()=>cb.textContent="نسخ الملخص",1800); }catch(e){ const d=document.querySelector(".sumtxt"); if(d) d.open=true; } };
 }
 
 function insights(M,T){
@@ -294,7 +302,7 @@ function pageOverview(M){
   const xl=M.daily.map(d=>d.d%5===1||d.d===M.days?String(d.d):"");
   const p=M.target?M.sales/M.target:null, ep=M.target&&M.isCur?M.done/M.days:null;
   const ins=insights(M,T);
-  return `
+  return summaryCard(M)+`
   <div class="grid g4">
     ${kpi(`مبيعات ${M.isCur?"الشهر حتى الآن":"الشهر"}`,`${fmt(M.sales)} <small>ريال</small>`,M.prev?`${delta(M.compSales,M.prev.samePeriod)} عن نفس الفترة من ${M.prev.label}${M.isCur&&M.done>0?" (للأيام المكتملة)":""}`:"")}
     ${kpi("هدف الفرع",M.target?`${fmt(M.target)} <small>ريال</small>`:"—",M.target?`<div class="bar-track"><i style="width:${Math.min(100,(p||0)*100)}%"></i>${ep!=null?`<b style="right:${ep*100}%"></b>`:""}</div><div style="margin-top:6px">${pct(p)} محقق${ep!=null?` · المفروض ${pct(ep)}`:""}</div>`:"")}
@@ -440,6 +448,47 @@ function empCompare(M,T){
 function bindEmp(){
   document.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>{ EMP=b.dataset.emp; EQ=""; render(); });
   const s=$("#eSearch"); if(s) s.oninput=()=>{ EQ=s.value; clearTimeout(s._t); s._t=setTimeout(()=>{ const pos=s.selectionStart; render(); const n=$("#eSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} } },250); };
+}
+
+
+/* ---------- الملخص اليومي ---------- */
+function summaryModel(M){
+  const t=new Date(riyadhToday()+"T12:00:00Z"); t.setUTCDate(t.getUTCDate()-1);
+  const y=t.toISOString().slice(0,10), ym=y.slice(0,7), A=(D.analytics||{})[ym]||{};
+  const br=(A.daily||[]).find(r=>r[0]===y)||[y,0,0,0];
+  const names={}; (D.resultsAll||[]).forEach(r=>names[String(r.id)]=r.name);
+  const act=activeIds();
+  const emps=(D.teamDaily||[]).filter(r=>r.date===y&&act.has(String(r.emp))).map(r=>({id:r.emp,name:names[r.emp]||r.emp,sales:+r.sales||0,inv:+r.invoices||0,mk:+r.makeup||0,bn:+r.bundles||0})).sort((a,b)=>b.sales-a.sales);
+  const low=(D.stock||[]).filter(x=>x.days!=null&&x.days<7).sort((a,b)=>a.days-b.days);
+  const qb=((D.quiz||{}).board||[]).filter(x=>x.pts>0);
+  const label=`${WD[t.getUTCDay()]} ${+y.slice(8)} ${MONTHS[+y.slice(5,7)-1]}`;
+  return {y,label,sales:br[1],inv:br[2],items:br[3],emps,low,qb,M};
+}
+function summaryText(S){
+  const M=S.M, L=[];
+  L.push(`ملخص فرع سلطانة — ${S.label}`);
+  L.push(`• مبيعات الفرع: ${fmt(S.sales)} ريال · ${fmt(S.inv)} فاتورة${S.inv?` · متوسط الفاتورة ${fmt(S.sales/S.inv)} ريال`:""}`);
+  if(S.emps.length){ L.push("• الموظفين:"); S.emps.forEach(e=>L.push(`   - ${e.name}: ${fmt(e.sales)} ريال (${fmt(e.inv)} فاتورة${e.mk?`، مكياج ${fmt(e.mk)}`:""}${e.bn?`، بكجات ${fmt(e.bn)}`:""})`)); }
+  if(S.emps.length&&S.emps[0].sales>0) L.push(`• الأعلى مبيعًا: ${S.emps[0].name}`);
+  if(M&&M.isCur){ L.push(`• الشهر حتى الآن: ${fmt(M.sales)} من ${fmt(M.target)} ريال (${pct(M.target?M.sales/M.target:null)})`);
+    if(M.needPerDay) L.push(`• المطلوب يوميًا باقي الشهر: ${fmt(M.needPerDay)} ريال`); }
+  if(S.low.length) L.push(`• منتجات قربت تخلص: ${S.low.slice(0,5).map(x=>x.name).join("، ")}`);
+  if(S.qb.length) L.push(`• التدريب: الأعلى نقاط ${S.qb[0].name} (${fmt(S.qb[0].pts)} نقطة)`);
+  return L.join("\n");
+}
+function summaryCard(M){
+  if(!M||!M.isCur) return "";
+  const S=summaryModel(M), txt=summaryText(S); window.__sum=txt;
+  const mx=Math.max(1,...S.emps.map(e=>e.sales));
+  return `<div class="card sumcard"><h3>ملخص أمس <small>${S.label}</small></h3>
+    <div class="grid g3 sumk">
+      <div><div class="l">مبيعات الفرع</div><div class="v num">${fmt(S.sales)} <small>ريال</small></div></div>
+      <div><div class="l">الفواتير</div><div class="v num">${fmt(S.inv)}</div></div>
+      <div><div class="l">متوسط الفاتورة</div><div class="v num">${S.inv?fmt(S.sales/S.inv):"—"} <small>ريال</small></div></div>
+    </div>
+    ${S.emps.map((e,i)=>`<div class="hb prow" style="grid-template-columns:minmax(110px,30%) 1fr 150px"><span class="n">${i===0&&e.sales?"🏆 ":""}${esc(e.name)}</span><div class="t"><i style="width:${e.sales/mx*100}%"></i></div><b class="num">${fmt(e.sales)} <small style="color:var(--muted);font-weight:500">· ${fmt(e.inv)} فاتورة</small></b></div>`).join("")}
+    <details class="sumtxt"><summary>نص جاهز للإرسال</summary><pre>${esc(txt)}</pre></details>
+    <button class="copybtn" id="copySum">نسخ الملخص</button></div>`;
 }
 
 /* ---------- تشغيل ---------- */

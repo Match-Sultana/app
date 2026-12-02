@@ -235,6 +235,24 @@ button,input{font:inherit;color:inherit}
 .ings{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ings span{font-size:12.5px;border:1px solid #E6D7B8;background:#FBF7EE;border-radius:99px;padding:3px 11px}
 .pill.rose{background:#FBE7EC;color:#B3415F}.pill.navy{background:#E3EAF5;color:#2F4C7A}
+.qz-home{display:flex;align-items:center;gap:12px;cursor:pointer;background:linear-gradient(120deg,var(--gold-l),#fff)}
+.qz-home i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--gold);color:#fff;flex:none}
+.qz-home i svg{width:24px;height:24px}
+.qz-home b{display:block;font-size:15px}.qz-home small{color:var(--muted);font-size:12.5px}
+.qz-home>div{flex:1}.qz-go{color:var(--teal);font-weight:700;font-size:13px;white-space:nowrap}
+.qz-home.done{background:var(--card)}
+.qz-start{text-align:center}.qz-big{width:64px;height:64px;margin:4px auto 10px;border-radius:20px;display:grid;place-items:center;background:var(--gold-l);color:#8A6A2E}.qz-big svg{width:34px;height:34px}
+.qz-prog{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:var(--teal-d)}.qz-prog .track{flex:1;height:8px;background:var(--teal-l);border-radius:9px;overflow:hidden}.qz-prog .track span{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .4s}
+.qz-q{font-size:17px;line-height:1.6;margin-bottom:10px}
+.qz-quote{background:var(--teal-l);border-radius:12px;padding:12px;font-size:14px;line-height:1.8;margin-bottom:12px;color:var(--teal-d)}
+.qz-opts{display:grid;gap:8px}
+.qz-opt{text-align:start;border:1.5px solid #E5E9EA;background:#fff;border-radius:14px;padding:13px 14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:inherit}
+.qz-opt.ok{border-color:#1E9E6A;background:#E6F6EF;color:#14774F}.qz-opt.bad{border-color:#D9534F;background:#FCEBEA;color:#A33A36}
+.qz-opt:disabled{cursor:default}
+.qz-fb{margin-top:14px;padding-top:12px;border-top:1px solid #EEF1F2}.qz-fb.ok>b{color:#14774F}.qz-fb.bad>b{color:#A33A36}
+.qz-mini{display:flex;gap:10px;align-items:center;text-align:start;margin-top:10px}.qz-mini img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #EEF1F2;flex:none}
+.qz-score{font-size:54px;font-weight:800;color:var(--teal);line-height:1}.qz-score small{font-size:22px;color:var(--muted)}
+.qz-rev{text-align:start;margin-top:14px;padding-top:12px;border-top:1px solid #EEF1F2}
 </style>
 </head>
 <body>
@@ -420,6 +438,7 @@ const ICON={
   req:I('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/>'),
   mega:I('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
   back:I('<path d="M9 18l6-6-6-6"/>'),
+  quiz:I('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6"/>'),
   star:I('<path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z"/>')
 };
 function tile(icon,t,v,sub){ return `<div class="tile"><div class="t"><i>${ICON[icon]}</i>${t}</div><div class="v num">${v}${sub?` <small>${sub}</small>`:""}</div></div>`; }
@@ -471,6 +490,7 @@ function homeView(d){
     </div>
   </div>
   ${challengeCard(d)}
+  ${quizHomeCard(d)}
   <div class="grid">
     ${tile("today","مبيعات اليوم",tr?fmt(tr.sales):"0","ريال")}
     ${tile("inv","الفواتير",fmt(m.invoices))}
@@ -533,6 +553,7 @@ function moreView(d){
     ["guide","دليل العطور","113 عطر: المكونات ولمين تناسب","book"],
     ["stock","المخزون",low?`${low} منتجات قربت تخلص`:"حالة المخزون","box"],
     ["req","الطلبات",d.me.supervisor?(pend?`${pend} طلب ينتظر ردك`:"طلبات الموظفين"):"إجازة، تبديل شفت، استئذان","req"],
+    ["train","التدريب",(d.quiz&&d.quiz.today==null)?"اختبار اليوم جاهز 🎯":"اختبار العطور والترتيب","quiz"],
     ["ann","الإعلانات",d.me.supervisor?"أضف إعلان للفريق":"كل الإعلانات","mega"],
   ];
   if(d.me.supervisor) items.push(["chal","تحدي اليوم","حط تحدي للفريق","star"]);
@@ -548,6 +569,7 @@ function subView(d,k){
   if(k==="req") return subHead("الطلبات")+reqView(d);
   if(k==="ann") return subHead("الإعلانات")+annView(d);
   if(k==="chal") return subHead("تحدي اليوم")+chalView(d);
+  if(k==="train") return subHead("التدريب")+trainView(d);
   return moreView(d);
 }
 
@@ -657,7 +679,91 @@ function chalView(d){
     <div class="foot">التقدّم يُحسب تلقائيًا من مبيعات اليوم في Odoo مع كل تحديث</div>`;
 }
 
+
+/* ---------- التدريب: اختبار العطور اليومي ---------- */
+let QZ=null; // {qs,i,score,picked,done,practice}
+function rng(seed){ let h=2166136261; for(const c of String(seed)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(a,r){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pickN(arr,n,r,not){ return shuffle(arr.filter(x=>!not||!not(x)),r).slice(0,n); }
+function buildQuiz(seed,n){
+  const C=CATALOG.filter(p=>p.n&&p.ing&&p.ing.length), r=rng(seed), qs=[];
+  const allIng=[...new Set(C.flatMap(p=>p.ing))];
+  const types=shuffle(["desc","ing","gender","hasIng","brand","desc","ing","hasIng","gender","desc","ing","hasIng"],r);
+  const used=new Set();
+  for(const t of types){ if(qs.length>=n) break;
+    const p=pickN(C,1,r,x=>used.has(x.n))[0]; if(!p) break; used.add(p.n);
+    const others=k=>pickN(C,k,r,x=>x.n===p.n);
+    let q=null;
+    if(t==="img"&&p.img){ q={t,img:p.img,text:"وش اسم هذا العطر؟",opts:shuffle([p.n,...others(3).map(x=>x.n)],r),ans:p.n}; }
+    else if(t==="desc"&&p.d){ const hide=p.d.split(p.n).join("…"); q={t,text:"أي عطر هذا وصفه؟",quote:hide,opts:shuffle([p.n,...others(3).map(x=>x.n)],r),ans:p.n}; }
+    else if(t==="ing"){ const right=p.ing[Math.floor(r()*p.ing.length)]; const wrong=pickN(allIng,3,r,x=>p.ing.includes(x)); q={t,text:`أي واحد من هذي من مكونات عطر «${p.n}»؟`,opts:shuffle([right,...wrong],r),ans:right}; }
+    else if(t==="gender"){ q={t,text:`عطر «${p.n}» لمين؟`,opts:["رجالي","نسائي","للجنسين"],ans:p.g}; }
+    else if(t==="hasIng"){ const ing=p.ing[Math.floor(r()*p.ing.length)]; const wrong=pickN(C,3,r,x=>x.n===p.n||x.ing.includes(ing)); if(wrong.length<3) continue; q={t,text:`أي عطر فيه «${ing}»؟`,opts:shuffle([p.n,...wrong.map(x=>x.n)],r),ans:p.n}; }
+    else if(t==="brand"&&p.b){ const bs=[...new Set(C.map(x=>x.b).filter(b=>b&&b!==p.b))]; q={t,text:`عطر «${p.n}» من أي مجموعة في الدليل؟`,opts:shuffle([p.b,...pickN(bs,3,r)],r),ans:p.b}; }
+    if(q){ q.p=p; qs.push(q); }
+  }
+  return qs;
+}
+function quizHomeCard(d){
+  const z=d.quiz; if(!z) return "";
+  if(z.today!=null) return `<div class="card qz-home done" data-go="train"><div><b>اختبار اليوم ✓</b><small>نتيجتك ${z.today}/10 · مجموعك هذا الشهر ${fmt(z.pts)} نقطة</small></div><span class="qz-go">الترتيب ←</span></div>`;
+  return `<div class="card qz-home" data-go="train"><i>${ICON.quiz}</i><div><b>اختبار العطور اليومي جاهز 🎯</b><small>10 أسئلة من دليل العطور · كل إجابة صح = نقطة</small></div><span class="qz-go">ابدأ ←</span></div>`;
+}
+function trainView(d){
+  if(!CATALOG){ loadCatalog().then(()=>{ if(TAB==="more"&&SUB==="train") render(); }); return `<div class="card empty">جاري التحميل…</div>`; }
+  const z=d.quiz||{board:[]};
+  if(QZ&&!QZ.done) return quizQuestion();
+  if(QZ&&QZ.done) return quizResult(d)+board(d,z);
+  const doneToday=z.today!=null;
+  return `<div class="card qz-start">
+      <div class="qz-big">${ICON.quiz}</div>
+      <h3 style="justify-content:center">${doneToday?"خلصت اختبار اليوم 👏":"اختبار العطور اليومي"}</h3>
+      <p class="muted" style="text-align:center;margin:6px 0 14px">${doneToday?`نتيجتك اليوم <b class="num">${z.today}/10</b>. تقدر تتدرب بأسئلة جديدة (ما تنحسب بالنقاط)، والاختبار الجاي بكرة.`:"10 أسئلة عن عطور الدليل: الأسماء، المكونات، ولمين يناسب. أول محاولة في اليوم تنحسب بالنقاط."}</p>
+      <button class="btn primary" data-qstart="${doneToday?"practice":"daily"}">${doneToday?"تدرّب الحين":"ابدأ الاختبار"}</button>
+    </div>`+board(d,z);
+}
+function board(d,z){
+  const rows=(z.board||[]).map((x,i)=>{ const me=String(x.id)===String(d.me.id);
+    return `<div class="rank ${i===0&&x.pts?"p1":""}"><div class="pos num">${i===0&&x.pts?"🏆":i+1}</div>
+      <div class="who"><b>${esc(x.name)}${me?'<span class="me">أنت</span>':""}</b><small class="muted"><span class="num">${x.days}</span> اختبار · دقة <span class="num">${x.acc}%</span>${x.today!=null?` · اليوم <span class="num">${x.today}/10</span>`:" · ما اختبر اليوم"}</small></div>
+      <div class="p num">${fmt(x.pts)}</div></div>`; }).join("");
+  return `<div class="card"><h3>ترتيب التدريب <span class="muted">نقاط هذا الشهر</span></h3>${rows||'<div class="empty">ما فيه نتائج بعد</div>'}</div>`;
+}
+function quizQuestion(){
+  const q=QZ.qs[QZ.i], n=QZ.qs.length, picked=QZ.picked;
+  const opts=q.opts.map(o=>{ let cls=""; if(picked!=null){ if(o===q.ans) cls="ok"; else if(o===picked) cls="bad"; }
+    return `<button class="qz-opt ${cls}" data-qopt="${esc(o)}" ${picked!=null?"disabled":""}>${esc(o)}</button>`; }).join("");
+  const fb=picked==null?"":`<div class="qz-fb ${picked===q.ans?"ok":"bad"}"><b>${picked===q.ans?"صح ✓":"الإجابة: "+esc(q.ans)}</b>
+    <div class="qz-mini">${q.p.img?`<img src="${esc(q.p.img)}" alt="">`:""}<div><b>${esc(q.p.n)}</b> <span class="pill">${esc(q.p.g)}</span><div class="muted" style="font-size:12.5px;margin-top:3px">${esc(q.p.ing.join("، "))}</div></div></div>
+    <button class="btn primary" data-qnext="1" style="margin-top:12px">${QZ.i+1<n?"السؤال التالي":"شوف النتيجة"}</button></div>`;
+  return `<div class="qz-prog"><span class="num">${QZ.i+1}/${n}</span><div class="track"><span style="width:${(QZ.i+(picked!=null?1:0))/n*100}%"></span></div><span class="num">✓ ${QZ.score}</span></div>
+  ${QZ.practice?'<div class="badge gold" style="margin-bottom:10px">تدريب — ما ينحسب بالنقاط</div>':""}
+  <div class="card">${q.img?`<img class="gimg" src="${esc(q.img)}" alt="">`:""}
+    <h3 class="qz-q">${esc(q.text)}</h3>${q.quote?`<div class="qz-quote">${esc(q.quote)}</div>`:""}
+    <div class="qz-opts">${opts}</div>${fb}</div>`;
+}
+function quizResult(d){
+  const s=QZ.score, n=QZ.qs.length, msg=s>=9?"ممتاز! خبير عطور 🏅":s>=7?"شغل حلو 👏":s>=5?"زين، كمّل تدريب 💪":"راجع دليل العطور وجرب بكرة 📖";
+  const wrong=QZ.qs.filter(q=>q.got!==q.ans);
+  return `<div class="card qz-start"><div class="qz-score num">${s}<small>/${n}</small></div><h3 style="justify-content:center">${msg}</h3>
+    ${QZ.practice?'<p class="muted" style="text-align:center">هذي جولة تدريب وما انحسبت بالنقاط</p>':(QZ.saved?'<p class="muted" style="text-align:center">انحفظت نتيجتك ✓</p>':'<p class="muted" style="text-align:center">جاري حفظ النتيجة…</p>')}
+    ${wrong.length?`<div class="qz-rev"><b>راجع هذي العطور:</b>${wrong.map(q=>`<div class="qz-mini">${q.p.img?`<img src="${esc(q.p.img)}" alt="">`:""}<div><b>${esc(q.p.n)}</b> <span class="pill">${esc(q.p.g)}</span><div class="muted" style="font-size:12.5px;margin-top:3px">${esc(q.p.ing.join("، "))}</div></div></div>`).join("")}</div>`:""}
+    <button class="btn primary" data-qdone="1" style="margin-top:12px">تم</button></div>`;
+}
+function bindQuiz(){
+  document.querySelectorAll("[data-qstart]").forEach(b=>b.onclick=()=>{ const practice=b.dataset.qstart==="practice"; const d=DATA;
+    const seed=practice?("p"+Date.now()):(d.me.id+"|"+(d.today||""));
+    QZ={qs:buildQuiz(seed,10),i:0,score:0,picked:null,done:false,practice}; render(); window.scrollTo({top:0}); });
+  document.querySelectorAll("[data-qopt]").forEach(b=>b.onclick=()=>{ if(!QZ||QZ.picked!=null) return; const q=QZ.qs[QZ.i]; QZ.picked=b.dataset.qopt; q.got=QZ.picked; if(QZ.picked===q.ans) QZ.score++; render(); });
+  document.querySelectorAll("[data-qnext]").forEach(b=>b.onclick=async()=>{ QZ.i++; QZ.picked=null;
+    if(QZ.i>=QZ.qs.length){ QZ.done=true; render(); window.scrollTo({top:0});
+      if(!QZ.practice&&DATA.quiz&&DATA.quiz.today==null){ try{ const r=await post({action:"quiz",score:QZ.score,total:QZ.qs.length}); if(r&&r.ok){ QZ.saved=true; render(); } }catch(e){ toast("ما قدرنا نحفظ النتيجة، تأكد من الإنترنت"); } } else QZ.saved=true;
+    } else { render(); window.scrollTo({top:0}); } });
+  document.querySelectorAll("[data-qdone]").forEach(b=>b.onclick=()=>{ QZ=null; render(); window.scrollTo({top:0}); });
+}
+
 function bindView(){
+  bindQuiz();
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ TAB="more"; SUB=b.dataset.go; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0}); });
   document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ SUB=null; render(); });
   document.querySelectorAll("[data-metric]").forEach(b=>b.onclick=()=>{ TEAM_METRIC=b.dataset.metric; render(); });
