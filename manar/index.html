@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="المنار">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -289,7 +289,7 @@ button,input{font:inherit;color:inherit}
 <!-- LOGIN -->
 <section id="login" class="hidden">
   <div class="brand">
-    <img src="logo-white.png" alt="MATCH">
+    <img src="../logo-white.png" alt="MATCH">
     <div class="branch">فرع المنار</div>
   </div>
   <h1>أهلًا بك 👋</h1>
@@ -307,7 +307,7 @@ button,input{font:inherit;color:inherit}
 <section id="app" class="hidden">
   <header class="hero">
     <div class="topbar">
-      <img src="wordmark-white.png" alt="MATCH">
+      <img src="../wordmark-white.png" alt="MATCH">
       <div style="display:flex;gap:8px">
         <button class="icon-btn" id="refreshBtn" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
         <button class="icon-btn" id="logoutBtn" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
@@ -907,7 +907,9 @@ async function fbToken(){
   const app=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
   const msg=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");
   const fa=app.getApps().length?app.getApp():app.initializeApp(FB_CFG);
-  const reg=await navigator.serviceWorker.ready;
+  let reg=await navigator.serviceWorker.getRegistration("./");
+  if(!reg) reg=await navigator.serviceWorker.register("sw.js");
+  reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error("sw-timeout")),15000))]);
   return msg.getToken(msg.getMessaging(fa),{vapidKey:FB_VAPID,serviceWorkerRegistration:reg});
 }
 async function enablePush(btn){
@@ -921,8 +923,8 @@ async function enablePush(btn){
     if(perm!=="granted"){ toast("ما تفعّلت الإشعارات"); render(); return; }
     const tok=await fbToken(); if(!tok) throw new Error("no token");
     const r=await post({action:"pushToken",token:tok,ua:(isIOS()?"iPhone":/android/i.test(navigator.userAgent)?"Android":"جهاز")+" "+(navigator.platform||""),test:1});
-    if(r&&r.ok){ store.set("manar-push",tok); toast("تم تفعيل الإشعارات 🔔"); }
-  }catch(e){ console.log(e); toast("صار خطأ في التفعيل، جرّب مرة ثانية"); }
+    if(r&&r.ok){ store.set("manar-push",tok); toast("تم تفعيل الإشعارات 🔔"); } else toast("ما تفعّلت: "+String((r&&r.error)||"ما وصل الرد").slice(0,70));
+  }catch(e){ console.log(e); toast("ما تفعّلت: "+String((e&&(e.code||e.message))||e).slice(0,70)); }
   render();
 }
 async function syncPush(){
