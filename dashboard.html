@@ -117,6 +117,9 @@ tr:last-child td{border-bottom:0}
 @media(max-width:640px){.hide-m{display:none}.dbar{min-width:64px}.dtab td,.dtab th{padding-left:6px;padding-right:6px}}
 .dav{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--teal);color:#fff;font-weight:700;vertical-align:middle;margin-inline-end:8px;flex:none}
 .dhead b,.emp-card .nm,.chipf{display:inline-flex;align-items:center}
+.hm{font-size:11.5px}.hm th{padding:6px 4px;font-size:11px;text-align:center}.hm td{padding:6px 3px;text-align:center;border-bottom:2px solid #fff}.hm td:first-child{text-align:right;padding-left:8px}.hmc{border-radius:4px;min-width:34px;font-weight:600}
+.sel-row td{background:var(--gold-l)!important;font-weight:700}
+select.chipf{appearance:auto;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -139,7 +142,7 @@ tr:last-child td{border-bottom:0}
     <span class="upd" id="upd"></span>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="day">اليومي</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button>
+    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="day">اليومي</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button><button data-p="fc">التوقعات</button><button data-p="br">مقارنة الفروع</button><button data-p="stk">المخزون</button><button data-p="ret">المرتجعات والخصومات</button>
   </nav>
 </header>
 <main id="main"></main>
@@ -278,8 +281,8 @@ const delta=(a,b)=>{ if(a==null||b==null||!b) return ""; const d=(a-b)/b; return
 /* ---------- الصفحات ---------- */
 function render(){
   const M=model(MONTH); if(!M){ $("#main").innerHTML='<div class="card empty">لا توجد بيانات لهذا الشهر</div>'; return; }
-  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):PAGE==="day"?pageDay(M):pageProducts(M);
-  bindEmp(); bindDay();
+  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):PAGE==="day"?pageDay(M):PAGE==="fc"?pageForecast(M):PAGE==="br"?pageBranches(M):PAGE==="stk"?pageStock(M):PAGE==="ret"?pageReturns(M):pageProducts(M);
+  bindEmp(); bindDay(); bindBranches(); bindStock();
   const cb=$("#copySum"); if(cb) cb.onclick=async()=>{ try{ await navigator.clipboard.writeText(window.__sum||""); cb.textContent="تم النسخ ✓"; setTimeout(()=>cb.textContent="نسخ الملخص",1800); }catch(e){ const d=document.querySelector(".sumtxt"); if(d) d.open=true; } };
 }
 
@@ -380,6 +383,7 @@ function pageTime(M){
       ${W.map(x=>`<div class="hb" style="grid-template-columns:70px 1fr 70px"><span>${x.name}</span><div class="t"><i style="width:${best?x.avg/best*100:0}%;background:${x.avg===best?C.gold:C.teal}"></i></div><b class="num">${fmt(x.avg)}</b></div>`).join("")}
       <div class="note">المتوسط = مبيعات اليوم ÷ عدد مراته في الشهر.</div></div>
   </div>
+  ${heatmap(A,src)}
   <div class="card" style="margin-top:14px"><h3>تفاصيل الساعات <small>${src}</small></h3><div class="tw"><table><tr><th>الساعة</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>النسبة</th></tr>${hrows}</table></div></div>`;
 }
 
@@ -387,7 +391,7 @@ function pageProducts(M){
   const A=M.A; const cats=Object.entries(A.cat||{}).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
   const tot=cats.reduce((a,b)=>a+b.v,0);
   const top=(A.top||[]); const mxq=Math.max(1,...top.map(t=>t[1]));
-  const st=(D.stock||[]).slice().sort((a,b)=>(a.days??999)-(b.days??999));
+  const st=(D.stock||[]).filter(s=>s.days!=null&&s.days<10).slice().sort((a,b)=>(a.days??999)-(b.days??999)).slice(0,25);
   const P=M.prev?D.analytics[M.prev.ym]:null; const ptot=P?Object.values(P.cat||{}).reduce((a,b)=>a+b,0):0;
   return `<div class="grid g12">
     <div class="card"><h3>المبيعات حسب القسم <small>${M.label}</small></h3>${donut(cats.map((c,i)=>({v:c.v,c:PAL[i%PAL.length]})),fmt(tot),"ريال")}
@@ -398,7 +402,7 @@ function pageProducts(M){
   </div>
   <div class="card" style="margin-top:14px"><h3>مخزون قرب يخلص <small>حسب معدل البيع آخر 30 يوم</small></h3><div class="tw"><table><tr><th>المنتج</th><th>القسم</th><th>المتوفر</th><th>انباع 30 يوم</th><th>يكفي</th></tr>
     ${st.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cat)}</td><td class="num">${fmt(s.qty)}</td><td class="num">${fmt(s.sold)}</td><td><span class="pill ${s.days<=3?"p-bad":s.days<=7?"p-warn":"p-info"}">${s.days} يوم</span></td></tr>`).join("")||'<tr><td colspan="5" class="empty">ما فيه منتجات ناقصة</td></tr>'}</table></div>
-    <div class="note">آخر تحديث للمخزون: ${esc((st[0]||{}).updated||"")}</div></div>`;
+    <div class="note">آخر تحديث للمخزون: ${esc((st[0]||{}).updated||"")} · القائمة الكاملة والطلبية المقترحة في تبويب "المخزون"</div></div>`;
 }
 
 
@@ -560,6 +564,165 @@ function bindDay(){ document.querySelectorAll("[data-day]").forEach(r=>r.onclick
 
 function dav(id,name,sm){ const src=(D.photos||{})[String(id)]; const st=`width:${sm?22:30}px;height:${sm?22:30}px`;
   return src?`<img class="dav" style="${st}" src="${src}" alt="">`:`<span class="dav" style="${st};font-size:${sm?11:13}px">${esc(String(name||"?").trim().charAt(0))}</span>`; }
+
+
+/* ================= إضافات ديسمبر: الزحمة، الفروع، المخزون، المرتجعات، التوقعات ================= */
+const WD_SAT=[6,0,1,2,3,4,5]; // ترتيب الأسبوع من السبت
+const BR_ME="HASULTANA", BR_AR={HASULTANA:"سلطانة",HAMANRMAD:"المنار",HAALITMED:"العالية مول"};
+const brName=n=>BR_AR[n]?`${BR_AR[n]} <small class="muted">${esc(n)}</small>`:esc(n);
+function empNames(){ const o={}; (D.resultsAll||[]).forEach(r=>o[String(r.id)]=r.name); return o; }
+
+/* ---- 1) خريطة الزحمة ---- */
+function heatmap(A,label){
+  const hw=A&&A.hw; if(!hw) return `<div class="card" style="margin-top:14px"><h3>خريطة الزحمة</h3><div class="empty">تظهر بعد أول تحديث تلقائي</div></div>`;
+  const hours=[...Array(24).keys()].map(i=>(i+9)%24).filter(h=>h>=9||h<=2);
+  const mx=Math.max(1,...hw.flat());
+  const cell=v=>{ const a=v/mx; const bg=v>0?`rgba(11,110,121,${(.08+a*.92).toFixed(2)})`:"#F4F6F6"; return `<td class="hmc" style="background:${bg};color:${a>.45?"#fff":"var(--ink)"}" title="${fmt(v)} ريال">${v>0?(v>=1000?(Math.round(v/100)/10)+"k":fmt(v)):""}</td>`; };
+  const dayTot=WD_SAT.map(w=>hw[w].reduce((a,b)=>a+b,0)); const hourTot=hours.map(h=>hw.reduce((a,r)=>a+r[h],0));
+  let best=null; WD_SAT.forEach(w=>hours.forEach(h=>{ if(!best||hw[w][h]>best.v) best={w,h,v:hw[w][h]}; }));
+  const slots=[]; WD_SAT.forEach(w=>hours.forEach(h=>slots.push({w,h,v:hw[w][h]}))); const top=slots.sort((a,b)=>b.v-a.v).slice(0,5);
+  const quiet=hours.map((h,i)=>({h,v:hourTot[i]})).filter(x=>x.h>=10&&x.h<=23).sort((a,b)=>a.v-b.v).slice(0,2);
+  return `<div class="card" style="margin-top:14px"><h3>خريطة الزحمة <small>المبيعات حسب اليوم والساعة · ${esc(label)} · كل ما غمق اللون زادت المبيعات</small></h3>
+    <div class="tw"><table class="hm"><tr><th></th>${hours.map(h=>`<th class="num">${h%12===0?12:h%12}${h<12?"ص":"م"}</th>`).join("")}<th>المجموع</th></tr>
+    ${WD_SAT.map((w,i)=>`<tr><td><b>${WD[w]}</b></td>${hours.map(h=>cell(hw[w][h])).join("")}<td class="num"><b>${fmt(dayTot[i])}</b></td></tr>`).join("")}
+    <tr class="dsum"><td><b>المجموع</b></td>${hourTot.map(v=>`<td class="num" style="font-size:11px">${v>=1000?(Math.round(v/100)/10)+"k":fmt(v)}</td>`).join("")}<td></td></tr></table></div>
+    <div class="insights" style="margin-top:12px">
+      <div class="ins info"><i>🔥</i><div>أزحم 5 أوقات: ${top.map(x=>`<b>${WD[x.w]} ${hourLbl(x.h)}</b>`).join("، ")} — خل أقوى البائعين متواجدين فيها، ولا تحط استراحات وقتها.</div></div>
+      <div class="ins warn"><i>🌙</i><div>أهدى الساعات (بين 10 الصبح و12 الليل): ${quiet.map(x=>`<b>${hourLbl(x.h)}</b>`).join(" و ")} — أنسب وقت للترتيب والجرد والتدريب والاستراحات.</div></div>
+    </div></div>`;
+}
+
+/* ---- 2) مقارنة الفروع ---- */
+let BR_Q="";
+function pageBranches(M){
+  const all=(D.branchesAll||[]).filter(r=>r[0]===M.ym).map(r=>({n:r[1],s:r[2],i:r[3],avg:r[3]?r[2]/r[3]:0,upd:r[4]})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  if(!all.length) return `<div class="card empty">ما فيه بيانات فروع لهذا الشهر بعد — تتحدث تلقائيًا كل ساعة</div>`;
+  all.forEach((x,k)=>x.r=k+1); const byAvg=[...all].sort((a,b)=>b.avg-a.avg); byAvg.forEach((x,k)=>x.ra=k+1);
+  const me=all.find(x=>x.n===BR_ME)||{}; const N=all.length; const med=all[Math.floor(N/2)];
+  const pm=M.prev?(D.branchesAll||[]).filter(r=>r[0]===M.prev.ym).sort((a,b)=>b[2]-a[2]):[]; const pr=pm.findIndex(r=>r[1]===BR_ME)+1;
+  const top10=all.slice(0,10), nb=all.slice(Math.max(0,me.r-6),me.r+5);
+  const mx=all[0].s; const pctile=me.r?Math.round((1-(me.r-1)/N)*100):null;
+  const nextUp=me.r>1?all[me.r-2]:null;
+  const row=x=>`<tr class="${x.n===BR_ME?"sel-row":""}"><td class="num">${x.r}</td><td>${brName(x.n)}</td><td class="num"><div class="dbar"><i style="width:${x.s/mx*100}%"></i><b>${fmt(x.s)}</b></div></td><td class="num">${fmt(x.i)}</td><td class="num">${fmt(x.avg)}</td><td class="num">${x.ra}</td></tr>`;
+  const q=BR_Q.trim().toLowerCase(); const list=q?all.filter(x=>x.n.toLowerCase().includes(q)||(BR_AR[x.n]||"").includes(q)):all;
+  return `<div class="grid g4">
+    ${kpi("ترتيب سلطانة",me.r?`${me.r} <small>من ${N}</small>`:"—",pr?`${pr>me.r?`<span class="up">▲ ${pr-me.r}</span>`:pr<me.r?`<span class="dn">▼ ${me.r-pr}</span>`:"نفس"} عن ${M.prev.label} (كان ${pr})`:"")}
+    ${kpi("أفضل من",pctile!=null?`${pctile}% <small>من الفروع</small>`:"—",me.r?(me.r<=N/2?"فوق النص":"تحت النص"):"")}
+    ${kpi("متوسط الفاتورة",`${fmt(me.avg)} <small>ريال</small>`,`ترتيبه ${me.ra||"—"} · المتوسط العام ${fmt(all.reduce((a,b)=>a+b.s,0)/Math.max(1,all.reduce((a,b)=>a+b.i,0)))}`)}
+    ${kpi("عشان تطلع مركز",nextUp?`${fmt(nextUp.s-me.s+1)} <small>ريال</small>`:"🥇",nextUp?`تتجاوز ${esc(BR_AR[nextUp.n]||nextUp.n)}`:"أنت الأول")}
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>سلطانة وجيرانها في الترتيب <small>${M.label}</small></h3><div class="tw"><table><tr><th>#</th><th>الفرع</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>ترتيب المتوسط</th></tr>${nb.map(row).join("")}</table></div>
+      <div class="note">الوسيط (نص الفروع): ${fmt(med.s)} ريال · سلطانة ${me.s>=med.s?"فوق":"تحت"} الوسيط بـ ${fmt(Math.abs(me.s-med.s))} ريال</div></div>
+    <div class="card"><h3>أعلى 10 فروع <small>${M.label}</small></h3><div class="tw"><table><tr><th>#</th><th>الفرع</th><th>المبيعات</th><th>الفواتير</th><th>متوسط</th><th>ترتيب المتوسط</th></tr>${top10.map(row).join("")}</table></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>كل الفروع <small>${N} فرع · آخر تحديث ${esc(all[0].upd||"")}</small></h3>
+    <input class="esearch" id="brq" placeholder="ابحث عن فرع (مثال: MED أو المنار)" value="${esc(BR_Q)}">
+    <div class="tw plist"><table><tr><th>#</th><th>الفرع</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>ترتيب المتوسط</th></tr>${list.map(row).join("")}</table></div>
+    <div class="note">الأسماء من نظام نقاط البيع. المبيعات شاملة الضريبة وبعد خصم المرتجعات.</div></div>`;
+}
+function bindBranches(){ const i=$("#brq"); if(i) i.oninput=e=>{ BR_Q=e.target.value; const p=i.selectionStart; render(); const j=$("#brq"); if(j){ j.focus(); j.setSelectionRange(p,p); } }; }
+
+/* ---- 3) المخزون ---- */
+let ST_F="low", ST_C="";
+function pageStock(M){
+  const all=(D.stock||[]).map(s=>({...s,ord:Math.max(0,Math.ceil((+s.sold||0)-(+s.qty||0)))})).sort((a,b)=>(a.days??9999)-(b.days??9999)||(b.sold-a.sold));
+  if(!all.length) return `<div class="card empty">ما فيه بيانات مخزون</div>`;
+  const cats=[...new Set(all.map(s=>s.cat))];
+  const L=all.filter(s=>(ST_F==="all"||(ST_F==="low"?s.days<15:ST_F==="crit"?s.days<=7:ST_F==="over"?s.days>120:true))&&(!ST_C||s.cat===ST_C));
+  const crit=all.filter(s=>s.days<=3).length, wk=all.filter(s=>s.days<=7).length, ordU=all.filter(s=>s.days<15).reduce((a,s)=>a+s.ord,0);
+  const over=all.filter(s=>s.days>120).length;
+  const lvl=d=>d<=3?"p-bad":d<=7?"p-warn":d<15?"p-gold":d>120?"p-info":"p-good";
+  window.__order=all.filter(s=>s.days<15&&s.ord>0).map(s=>`${s.name} — ${s.ord}`).join("\n");
+  const f=(k,t)=>`<button class="chipf ${ST_F===k?"on":""}" data-stf="${k}">${t}</button>`;
+  return `<div class="grid g4">
+    ${kpi("يخلص خلال 3 أيام",`<span class="dn">${crit}</span> <small>منتج</small>`,"اطلبها اليوم")}
+    ${kpi("يخلص خلال أسبوع",`${wk} <small>منتج</small>`,"")}
+    ${kpi("الطلبية المقترحة",`${fmt(ordU)} <small>قطعة</small>`,"تكفي 30 يوم للمنتجات اللي أقل من 15 يوم")}
+    ${kpi("مخزون راكد",`${over} <small>منتج</small>`,"يكفي أكثر من 4 شهور — ركّزوا على بيعها")}
+  </div>
+  <div class="card" style="margin-top:14px"><h3>المخزون <small>حسب البيع آخر 30 يوم · آخر تحديث ${esc((all[0]||{}).updated||"")}</small></h3>
+    <div class="chips-row">${f("low","أقل من 15 يوم")}${f("crit","أسبوع أو أقل")}${f("over","راكد")}${f("all","الكل ("+all.length+")")}
+      <select class="chipf" id="stc"><option value="">كل الأقسام</option>${cats.map(c=>`<option ${c===ST_C?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+    <div class="tw plist"><table><tr><th>المنتج</th><th>القسم</th><th>المتوفر</th><th>انباع 30 يوم</th><th>يكفي</th><th>اطلب</th></tr>
+    ${L.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cat)}</td><td class="num">${fmt(s.qty)}</td><td class="num">${fmt(s.sold)}</td><td><span class="pill ${lvl(s.days)}">${s.days==null?"—":s.days+" يوم"}</span></td><td class="num"><b>${s.ord||"—"}</b></td></tr>`).join("")||'<tr><td colspan="6" class="empty">ما فيه منتجات بهذا الفلتر</td></tr>'}</table></div>
+    <button class="copybtn" id="copyOrd">نسخ الطلبية المقترحة</button>
+    <div class="note">"اطلب" = الكمية اللي تكفي 30 يوم بنفس معدل البيع (المبيع آخر 30 يوم − المتوفر).</div></div>`;
+}
+function bindStock(){
+  document.querySelectorAll("[data-stf]").forEach(b=>b.onclick=()=>{ ST_F=b.dataset.stf; render(); });
+  const s=$("#stc"); if(s) s.onchange=e=>{ ST_C=e.target.value; render(); };
+  const c=$("#copyOrd"); if(c) c.onclick=async()=>{ try{ await navigator.clipboard.writeText("طلبية فرع سلطانة:\n"+(window.__order||"")); c.textContent="تم النسخ ✓"; }catch(e){ c.textContent="ما قدرت أنسخ"; } setTimeout(()=>c.textContent="نسخ الطلبية المقترحة",1800); };
+}
+
+/* ---- 4) المرتجعات والخصومات ---- */
+function pageReturns(M){
+  const R=M.A.ret; if(!R) return `<div class="card empty">بيانات المرتجعات والخصومات تظهر بعد أول تحديث تلقائي</div>`;
+  const N=empNames(); const T=teamModel(M); const sales={}, inv={}; T.forEach(x=>{ sales[x.id]=x.sales; inv[x.id]=x.inv; });
+  const rows=Object.entries(R).filter(([e])=>!HIDDEN.has(e)&&(activeIds().has(e)||e==="HASULTANA")).map(([e,v])=>({e,name:e==="HASULTANA"?"بدون موظف":(N[e]||e),rc:v[0],ra:v[1],dc:v[2],da:v[3],s:sales[e]||0,i:inv[e]||0}));
+  const tot=rows.reduce((a,r)=>({rc:a.rc+r.rc,ra:a.ra+r.ra,dc:a.dc+r.dc,da:a.da+r.da}),{rc:0,ra:0,dc:0,da:0});
+  const rr=r=>r.s?r.ra/(r.s+r.ra):0, dr=r=>r.i?r.dc/r.i:0;
+  const flag=[]; rows.forEach(r=>{ if(r.rc>=3&&rr(r)>.03) flag.push(`<b>${esc(r.name)}</b>: ${r.rc} مرتجعات بـ ${fmt(r.ra)} ريال (${pct(rr(r))} من مبيعاته)`); if(r.dc>=5&&dr(r)>.08) flag.push(`<b>${esc(r.name)}</b>: خصم في ${pct(dr(r))} من فواتيره`); });
+  const list=(M.A.rl||[]);
+  return `<div class="grid g4">
+    ${kpi("المرتجعات",`${fmt(tot.rc)} <small>فاتورة</small>`,`${fmt(tot.ra)} ريال · ${pct(M.sales?tot.ra/(M.sales+tot.ra):null)} من المبيعات`)}
+    ${kpi("فواتير فيها خصم",`${fmt(tot.dc)}`,`${pct(M.inv?tot.dc/M.inv:null)} من كل الفواتير`)}
+    ${kpi("قيمة الخصومات",`${fmt(tot.da)} <small>ريال</small>`,M.sales?`${pct(tot.da/M.sales)} من المبيعات`:"")}
+    ${kpi("صافي بعد المرتجع",`${fmt(M.sales)} <small>ريال</small>`,"المبيعات المعروضة بعد خصم المرتجعات")}
+  </div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>لكل موظف <small>${M.label}</small></h3><div class="tw"><table><tr><th>الموظف</th><th>مرتجعات</th><th>قيمتها</th><th>% من مبيعاته</th><th>فواتير بخصم</th><th>% من فواتيره</th><th>قيمة الخصم</th></tr>
+      ${rows.sort((a,b)=>b.ra+b.da-a.ra-a.da).map(r=>`<tr><td><b>${r.e!=="HASULTANA"?dav(r.e,r.name,1):""}${esc(r.name)}</b></td><td class="num">${fmt(r.rc)}</td><td class="num">${fmt(r.ra)}</td><td><span class="pill ${rr(r)>.03?"p-bad":rr(r)>.015?"p-warn":"p-good"}">${pct(rr(r))}</span></td><td class="num">${fmt(r.dc)}</td><td><span class="pill ${dr(r)>.08?"p-bad":dr(r)>.04?"p-warn":"p-good"}">${r.i?pct(dr(r)):"—"}</span></td><td class="num">${fmt(r.da)}</td></tr>`).join("")}</table></div>
+      <div class="note">الخصم = الفرق بين السعر الأصلي والمدفوع (خصم يدوي أو بند خصم). العروض والبكجات الرسمية مو محسوبة كخصم.</div></div>
+    <div class="card"><h3>ملاحظات</h3><div class="insights">${flag.length?flag.map(t=>`<div class="ins warn"><i>⚠️</i><div>${t} — راجعها معه.</div></div>`).join(""):'<div class="ins good"><i>✅</i><div>ما فيه شي غير طبيعي هالشهر في المرتجعات والخصومات.</div></div>'}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>آخر المرتجعات <small>${list.length} عملية</small></h3>${list.length?`<div class="tw"><table><tr><th>الوقت</th><th>الموظف</th><th>المبلغ</th><th>المنتجات</th></tr>${list.map(x=>`<tr><td class="num">${esc(x[0])}</td><td>${esc(x[1]==="HASULTANA"?"بدون موظف":(N[x[1]]||x[1]))}</td><td class="num"><b>${fmt(x[2])}</b></td><td style="white-space:normal">${esc(x[3])}</td></tr>`).join("")}</table></div>`:'<div class="empty">ما فيه مرتجعات هالشهر 👍</div>'}</div>`;
+}
+
+/* ---- 5) التوقعات ---- */
+function pageForecast(M){
+  if(!M.isCur) return `<div class="card empty">التوقعات للشهر الحالي فقط — اختر الشهر الحالي من فوق</div>`;
+  // متوسط كل يوم أسبوع من آخر 60 يوم (أيام فيها بيع)
+  const hist=[]; [M.prev&&D.analytics[M.prev.ym],M.A].forEach(A=>(A&&A.daily||[]).forEach(r=>{ if(r[0]<riyadhToday()&&r[1]>0) hist.push(r); }));
+  const wsum=Array(7).fill(0), wcnt=Array(7).fill(0); hist.forEach(r=>{ const w=new Date(r[0]+"T12:00:00Z").getUTCDay(); wsum[w]+=r[1]; wcnt[w]++; });
+  const allAvg=hist.length?hist.reduce((a,r)=>a+r[1],0)/hist.length:0; const wavg=wsum.map((s,i)=>wcnt[i]?s/wcnt[i]:allAvg);
+  const today=riyadhToday(), td=+today.slice(8,10); const done=M.daily.slice(0,td-1).reduce((a,b)=>a+b.s,0); const todayS=(M.daily[td-1]||{}).s||0;
+  let proj=done; const path=[]; let c=0;
+  M.daily.forEach((d,i)=>{ const w=new Date(d.date+"T12:00:00Z").getUTCDay(); let v; if(i<td-1) v=d.s; else if(i===td-1) v=Math.max(todayS,wavg[w]); else v=wavg[w]; c+=v; path.push({d:d.d,act:i<td-1||i===td-1&&todayS>=wavg[w]?c:null,proj:c}); if(i>=td-1) proj+=v; });
+  const low=done+(proj-done)*.85, high=done+(proj-done)*1.12;
+  const T=M.target; const gap=T?T-proj:null; const remDays=M.days-td+1; const need=T?Math.max(0,(T-done)/remDays):null; const typ=(proj-done)/remDays;
+  // لكل موظف
+  const offs=D.offDays||{}; const TD=(D.teamDaily||[]);
+  const emps=teamModel(M).map(x=>{ const offW=WD.indexOf(String(offs[x.id]||"").trim());
+    const rows=TD.filter(r=>String(r.emp)===x.id&&r.date<today&&new Date(r.date+"T12:00:00Z").getUTCDay()!==offW&&r.date>=new Date(Date.now()-45*864e5).toISOString().slice(0,10));
+    const worked=rows.filter(r=>+r.sales>0); const per=worked.length?worked.reduce((a,r)=>a+(+r.sales),0)/worked.length:0;
+    let rem=0; for(let i=td;i<=M.days;i++){ if(new Date(M.ym+"-"+String(i).padStart(2,"0")+"T12:00:00Z").getUTCDay()!==offW) rem++; }
+    const mineToday=(TD.find(r=>String(r.emp)===x.id&&r.date===today)||{}).sales||0;
+    const salesBefore=x.sales-(+mineToday||0); const f=salesBefore+Math.max(+mineToday||0,per)+per*Math.max(0,rem-1);
+    const needD=x.target?Math.max(0,(x.target-salesBefore)/Math.max(1,rem)):null;
+    return {...x,per,rem,f,needD,offN:offs[x.id]||"—"}; });
+  const xl=M.daily.map(d=>d.d%5===1||d.d===M.days?String(d.d):"");
+  const series=[]; if(T) series.push({data:M.daily.map((d,i)=>T*(i+1)/M.days),color:C.gold,width:2,dash:true});
+  series.push({data:path.map(p=>p.proj),color:C.tealL,width:2.5,dash:true}); series.push({data:path.map((p,i)=>i<td-1?p.proj:null),color:C.teal,width:3,area:true,dot:true});
+  const mx=Math.max(T||0,proj,high)*1.05;
+  const st=p=>p>=1?'<span class="pill p-good">بيحقق</span>':p>=.85?'<span class="pill p-warn">قريب</span>':'<span class="pill p-bad">بعيد</span>';
+  return `<div class="grid g4">
+    ${kpi("التوقع لنهاية الشهر",`${fmt(proj)} <small>ريال</small>`,`المدى المتوقع ${fmt(low)} – ${fmt(high)}`)}
+    ${kpi("مقابل الهدف",T?pct(proj/T):"—",T?(gap>0?`<span class="dn">ناقص ${fmt(gap)} ريال</span>`:`<span class="up">فوق الهدف بـ ${fmt(-gap)}</span>`):"",)}
+    ${kpi("المطلوب يوميًا",need!=null?`${fmt(need)} <small>ريال</small>`:"—",`المعتاد ${fmt(typ)} ريال/يوم لباقي الشهر · ${remDays} يوم`)}
+    ${kpi("المبيع لين أمس",`${fmt(done)} <small>ريال</small>`,`اليوم حتى الآن ${fmt(todayS)}`)}
+  </div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>المسار المتوقع <small>مبني على متوسط كل يوم في الأسبوع (آخر شهرين)</small></h3>${lineChart(series,{max:mx,xLabels:xl,h:280})}
+      <div class="legend"><span><i style="background:${C.teal}"></i>الفعلي</span><span><i class="dash"></i>المتوقع</span>${T?`<span><i class="dash" style="background:${C.gold}"></i>مسار الهدف</span>`:""}</div></div>
+    <div class="card"><h3>متوسط اليوم حسب أيام الأسبوع</h3>${WD_SAT.map(w=>`<div class="hb" style="grid-template-columns:70px 1fr 70px"><span>${WD[w]}</span><div class="t"><i style="width:${wavg[w]/Math.max(...wavg)*100}%"></i></div><b class="num">${fmt(wavg[w])}</b></div>`).join("")}
+      <div class="note">التوقع = المبيع الفعلي + متوسط كل يوم باقي حسب اسمه (الخميس غير الأحد).</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>توقع كل موظف <small>حسب معدله في أيام دوامه (آخر 45 يوم) وأيامه الباقية بدون إجازته</small></h3>
+    <div class="tw"><table><tr><th>الموظف</th><th>المبيع الحين</th><th>الهدف</th><th>معدله باليوم</th><th>أيام دوام باقية</th><th>المتوقع</th><th>% من الهدف</th><th>يحتاج يوميًا</th><th>الحالة</th></tr>
+    ${emps.map(x=>`<tr><td><b>${dav(x.id,x.name,1)}${esc(x.name)}</b><br><small class="muted">إجازته: ${esc(x.offN)}</small></td><td class="num">${fmt(x.sales)}</td><td class="num">${x.target?fmt(x.target):"—"}</td><td class="num">${fmt(x.per)}</td><td class="num">${x.rem}</td><td class="num"><b>${fmt(x.f)}</b></td><td class="num">${x.target?pct(x.f/x.target):"—"}</td><td class="num">${x.needD!=null?fmt(x.needD):"—"}</td><td>${x.target?st(x.f/x.target):"—"}</td></tr>`).join("")}</table></div>
+    <div class="note">"يحتاج يوميًا" = (الهدف − مبيعه قبل اليوم) ÷ أيام دوامه الباقية مع اليوم. نفس الرقم يشوفه الموظف في التطبيق كـ "هدف اليوم".</div></div>`;
+}
 
 /* ---------- تشغيل ---------- */
 (function(){ const a=store.get("sultana-auth"); if(a){ $("#main").innerHTML='<div class="grid g4"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'; $("#app").classList.remove("hidden"); refresh(); } else showLogin(); })();
