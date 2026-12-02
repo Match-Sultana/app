@@ -278,6 +278,21 @@ button,input{font:inherit;color:inherit}
 .push-card{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--gold-l)}
 .push-ic{font-size:26px;line-height:1}.push-tx{flex:1}.push-tx b{display:block;font-size:15px}.push-tx small{display:block;color:var(--muted);font-size:13px;line-height:1.7;margin-top:2px}
 .push-btns{display:flex;gap:12px;align-items:center;margin-top:10px}.btn.sm{height:40px;width:auto;padding:0 22px;font-size:15px;border-radius:12px}
+.goal{border:1.5px solid var(--gold);background:linear-gradient(135deg,#FFFDF7,#fff)}
+.goal .gl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.goal .gbig{font-size:30px;font-weight:700;color:var(--teal-d);line-height:1.15}.goal .gbig small{font-size:14px;color:var(--muted);font-weight:500}
+.goal .gsub{font-size:13px;color:var(--muted);margin-top:2px}
+.goal .track{height:12px;margin-top:12px}.goal.done{border-color:#1F9D6B;background:linear-gradient(135deg,#F2FBF6,#fff)}.goal.done .gbig{color:#1F9D6B}
+.bdg-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.bdg-i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:var(--gold-l)}
+.bdg-i.off{background:#F1F2F2;filter:grayscale(1);opacity:.45}
+.bdg-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bdg{border-radius:16px;padding:14px 12px;background:#fff;border:1px solid #EEF0EF;text-align:center;position:relative}
+.bdg .bi{font-size:30px;line-height:1.2}.bdg b{display:block;font-size:14px;margin-top:6px}.bdg small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.bdg.on{background:linear-gradient(160deg,#FFF9EC,#fff);border-color:var(--gold)}
+.bdg.off .bi{filter:grayscale(1);opacity:.4}
+.bdg .cnt{position:absolute;top:8px;left:8px;background:var(--teal);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.bdg .pg{display:inline-block;margin-top:6px;font-size:11.5px;background:var(--teal-l);color:var(--teal-d);border-radius:99px;padding:1px 8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -491,6 +506,39 @@ function challengeCard(d){
     <div class="ch-title">${esc(c.title)}</div><div class="muted" style="font-size:12.5px;margin:-2px 0 8px">المقياس: ${esc(c.metric)}${unit?` (${unit.trim()})`:""} · يتحدث مع كل تحديث للمبيعات</div>${rows}</div>`;
 }
 
+
+/* ---------- هدف اليوم ---------- */
+function goalCard(d){
+  const g=(d.badges||{}).goal; if(!g||!g.target) return "";
+  if(g.off) return `<div class="card goal"><div class="gl"><div><div class="muted" style="font-size:12.5px">🌿 اليوم إجازتك</div><div class="gbig num">${fmt(g.goal)} <small>ريال</small></div><div class="gsub">هدفك اليومي لأيام دوامك الباقية (${g.remDays} يوم)</div></div></div></div>`;
+  const done=g.sold>=g.goal&&g.goal>0; const p=g.goal?Math.min(100,g.sold/g.goal*100):100;
+  return `<div class="card goal ${done?"done":""}"><div class="gl"><div>
+      <div class="muted" style="font-size:12.5px">${done?"🎉 حققت هدف اليوم!":"🎯 باقي لك عشان توصل هدف اليوم"}</div>
+      <div class="gbig num">${done?fmt(g.sold):fmt(g.left)} <small>ريال</small></div>
+      <div class="gsub">${done?`فوق الهدف بـ <b class="num">${fmt(g.sold-g.goal)}</b> ريال — كمّل 💪`:`هدف اليوم <b class="num">${fmt(g.goal)}</b> · بعت <b class="num">${fmt(g.sold)}</b>`}</div></div>
+    <div style="text-align:left;font-size:12px" class="muted">${g.remDays} يوم دوام<br>باقي بالشهر</div></div>
+    <div class="track"><span style="width:0" data-w="${p}%"></span></div>
+    <div class="muted" style="font-size:11.5px;margin-top:8px">هدف اليوم = الباقي من هدفك الشهري ÷ أيام دوامك الباقية (بدون إجازتك) · يتحدث كل ساعة</div></div>`;
+}
+/* ---------- الإنجازات ---------- */
+function badgesHomeCard(d){
+  const B=d.badges; if(!B||!B.list) return "";
+  const on=B.list.filter(x=>x.on).length;
+  return `<div class="card"><h3><span class="h-ic">${ICON.star} إنجازاتي</span><button class="link" data-go="badges">الكل</button></h3>
+    <div class="muted" style="font-size:13px;margin:-4px 0 8px">${on} من ${B.list.length} شارة${B.streak&&B.streak.cur>=2?` · 🔥 سلسلة ${B.streak.cur} أيام`:""}</div>
+    <div class="bdg-row">${B.list.map(x=>`<span class="bdg-i ${x.on?"":"off"}" title="${esc(x.t)}">${x.i}</span>`).join("")}</div></div>`;
+}
+function badgesView(d){
+  const B=d.badges; if(!B||!B.list) return `<div class="card empty">الإنجازات تظهر بعد أول تحديث</div>`;
+  const on=B.list.filter(x=>x.on);
+  return `<div class="card" style="text-align:center"><div style="font-size:40px">${on.length>=6?"🏆":on.length>=3?"⭐":"🌱"}</div>
+    <div class="big num" style="font-size:26px;font-weight:700">${on.length} <small class="muted" style="font-size:14px">من ${B.list.length} شارة</small></div>
+    <div class="muted" style="font-size:13px;margin-top:4px">🔥 سلسلتك الحالية <b class="num">${B.streak.cur}</b> · أطول سلسلة <b class="num">${B.streak.best}</b>${B.record?` · أفضل يوم لك <b class="num">${fmt(B.record.sales)}</b> ريال (${esc(B.record.date)})`:""}</div></div>
+  <div class="bdg-list">${B.list.map(x=>`<div class="bdg ${x.on?"on":"off"}">${x.c>1?`<span class="cnt num">×${x.c}</span>`:""}<div class="bi">${x.i}</div><b>${esc(x.t)}</b><small>${esc(x.d)}</small>${!x.on&&x.p?`<span class="pg num">${esc(x.p)}</span>`:""}</div>`).join("")}</div>
+  ${B.champs&&(B.champs.mk||B.champs.bn)?`<div class="card" style="margin-top:12px"><h3>أبطال آخر 7 أيام</h3>${B.champs.mk?`<div class="kv"><span>💄 بطل المكياج</span><b>${esc(B.champs.mk)}</b></div>`:""}${B.champs.bn?`<div class="kv"><span>🎁 ملك البكجات</span><b>${esc(B.champs.bn)}</b></div>`:""}</div>`:""}
+  <div class="foot">السلسلة = أيام دوام ورا بعض حققت فيها هدف اليوم (يوم إجازتك ما يقطعها)</div>`;
+}
+
 function homeView(d){
   const m=d.mine||{}; const T=Number(m.target)||0, S=Number(m.sales)||0;
   const p=T?S/T:null, rem=T?Math.max(0,T-S):null;
@@ -517,7 +565,9 @@ function homeView(d){
       </div>
     </div>
   </div>
+  ${goalCard(d)}
   ${challengeCard(d)}
+  ${badgesHomeCard(d)}
   ${pushCard()}
   ${soldHomeCard(d)}
   ${quizHomeCard(d)}
@@ -585,6 +635,7 @@ function moreView(d){
     ["req","الطلبات",d.me.supervisor?(pend?`${pend} طلب ينتظر ردك`:"طلبات الموظفين"):"إجازة، تبديل شفت، استئذان","req"],
     ["notif","الإشعارات",pushState()==="on"?"مفعّلة ✓":"غير مفعّلة","bell"],
     ["sold","وش بعت","منتجاتك اليوم وخلال الشهر","box"],
+    ["badges","إنجازاتي",d.badges&&d.badges.list?`${d.badges.list.filter(x=>x.on).length} شارة`:"الشارات والسلاسل","star"],
     ["train","التدريب",(d.quiz&&d.quiz.today==null)?"اختبار اليوم جاهز 🎯":"اختبار العطور والترتيب","quiz"],
     ["ann","الإعلانات",d.me.supervisor?"أضف إعلان للفريق":"كل الإعلانات","mega"],
   ];
@@ -603,6 +654,7 @@ function subView(d,k){
   if(k==="chal") return subHead("تحدي اليوم")+chalView(d);
   if(k==="train") return subHead("التدريب")+trainView(d);
   if(k==="sold") return subHead("وش بعت")+soldView(d);
+  if(k==="badges") return subHead("إنجازاتي")+badgesView(d);
   if(k==="notif"){ const st=pushState(); const msg={on:"الإشعارات مفعّلة على هذا الجوال ✓",off:"الإشعارات غير مفعّلة على هذا الجوال.",install:"لازم تضيف التطبيق للشاشة الرئيسية وتفتحه منها، بعدها فعّل الإشعارات.",denied:"الإشعارات مقفلة. افتح إعدادات الجوال ← الإشعارات ← سلطانة، وفعّلها.",unsupported:"هذا الجوال أو المتصفح ما يدعم الإشعارات."}[st];
     return subHead("الإشعارات")+`<div class="card"><p style="margin:0 0 12px;line-height:1.8">${msg}</p>${st==="off"||st==="on"?`<button class="btn ${st==="on"?"":"primary"}" id="pushToggle">${st==="on"?"إعادة التفعيل / إرسال تنبيه تجريبي":"تفعيل الإشعارات"}</button>`:""}
     <div class="muted" style="font-size:13px;margin-top:14px;line-height:1.9"><b>وش يوصلك:</b><br>• إعلان جديد من المشرف<br>• تحدي اليوم<br>• الرد على طلبات الإجازة والتبديل${d.me.supervisor?"<br>• (لك) طلب جديد من موظف":""}</div></div>`; }
@@ -669,7 +721,7 @@ function guideView(d){
   <div class="foot">المصدر: دليل العطور — نوفمبر 2026</div>`;
 }
 function stockView(d){
-  const s=(d.stock||[]).slice().sort((a,b)=>(a.days??999)-(b.days??999));
+  const s=(d.stock||[]).filter(x=>x.days!=null&&x.days<15).slice().sort((a,b)=>(a.days??999)-(b.days??999));
   if(!s.length) return `<div class="card empty">ما فيه بيانات مخزون</div>`;
   return `<div class="card"><h3>منتجات قربت تخلص <span class="muted">حسب البيع آخر 30 يوم</span></h3>
   ${s.map(x=>{ const lvl=x.days==null?"":x.days<=3?"bad":x.days<=7?"warn":"ok";
