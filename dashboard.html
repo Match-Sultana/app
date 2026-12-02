@@ -105,6 +105,16 @@ tr:last-child td{border-bottom:0}
 .sumtxt pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.9;background:#F6F8F8;border-radius:10px;padding:12px;margin:8px 0 0}
 .copybtn{margin-top:10px;border:0;background:var(--teal);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;font-family:inherit}
 @media print{.copybtn,.sumtxt{display:none}}
+.gday{grid-template-columns:1.25fr 1fr}@media (max-width:1000px){.gday{grid-template-columns:1fr}}
+.dtab td,.dtab th{white-space:nowrap}
+.drow{cursor:pointer}.drow:hover td{background:#F4F8F8}.drow.sel td{background:var(--teal-l,#E3F0F0)}.drow.zero td{opacity:.55}
+.dbar{position:relative;min-width:110px;height:22px;border-radius:6px;background:#F1F4F4;overflow:hidden}.dbar i{position:absolute;inset:0 0 0 auto;background:#CFE5E4;border-radius:6px}.dbar b{position:relative;padding:0 8px;line-height:22px}
+.dsum td{border-top:2px solid var(--line,#E5E9EA);background:#FAFAF7}
+.dcard{border:1px solid #EEF1F2;border-radius:12px;padding:12px;margin-bottom:10px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.dhead span{font-weight:700;color:var(--teal)}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.dprod{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.dprod th:nth-child(2),.dprod th:nth-child(3){width:52px}.dprod td:first-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}.dprod td small{display:block}.dprod th{text-align:start;color:var(--muted);font-weight:500;font-size:12px;padding:4px 6px;border-bottom:1px solid #EEF1F2}.dprod td{padding:5px 6px;border-bottom:1px solid #F4F6F6}
+@media(max-width:640px){.hide-m{display:none}.dbar{min-width:64px}.dtab td,.dtab th{padding-left:6px;padding-right:6px}}
 </style>
 </head>
 <body>
@@ -127,7 +137,7 @@ tr:last-child td{border-bottom:0}
     <span class="upd" id="upd"></span>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button>
+    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="day">اليومي</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button>
   </nav>
 </header>
 <main id="main"></main>
@@ -266,8 +276,8 @@ const delta=(a,b)=>{ if(a==null||b==null||!b) return ""; const d=(a-b)/b; return
 /* ---------- الصفحات ---------- */
 function render(){
   const M=model(MONTH); if(!M){ $("#main").innerHTML='<div class="card empty">لا توجد بيانات لهذا الشهر</div>'; return; }
-  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):pageProducts(M);
-  bindEmp();
+  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):PAGE==="day"?pageDay(M):pageProducts(M);
+  bindEmp(); bindDay();
   const cb=$("#copySum"); if(cb) cb.onclick=async()=>{ try{ await navigator.clipboard.writeText(window.__sum||""); cb.textContent="تم النسخ ✓"; setTimeout(()=>cb.textContent="نسخ الملخص",1800); }catch(e){ const d=document.querySelector(".sumtxt"); if(d) d.open=true; } };
 }
 
@@ -490,6 +500,60 @@ function summaryCard(M){
     <details class="sumtxt"><summary>نص جاهز للإرسال</summary><pre>${esc(txt)}</pre></details>
     <button class="copybtn" id="copySum">نسخ الملخص</button></div>`;
 }
+
+
+/* ---------- اليومي: كل موظف كم باع وش باع ---------- */
+let DSEL=null;
+const pname=n=>String(n).replace(/\/\s*each/ig,"").replace(/\s+/g," ").trim();
+function pageDay(M){
+  const T=teamModel(M), ids=T.map(x=>x.id), names={}; T.forEach(x=>names[x.id]=x.name);
+  const lastDay=M.isCur?M.elapsed:M.days;
+  const td=(D.teamDaily||[]).filter(r=>r.date.slice(0,7)===M.ym&&ids.includes(String(r.emp)));
+  const dp=(D.dailyProducts||[]).filter(r=>String(r[0]).slice(0,7)===M.ym&&ids.includes(String(r[1])));
+  const cell={}; td.forEach(r=>{ cell[r.date+"|"+r.emp]=r; });
+  const days=[]; for(let d=lastDay; d>=1; d--){ const ds=M.ym+"-"+String(d).padStart(2,"0"); const per=ids.map(id=>cell[ds+"|"+id]||{sales:0,invoices:0});
+    const tot=per.reduce((a,r)=>a+(+r.sales||0),0), inv=per.reduce((a,r)=>a+(+r.invoices||0),0); const br=(M.daily[d-1]||{}).s||0;
+    const pieces=dp.filter(r=>r[0]===ds&&r[3]!=="بكجات").reduce((a,r)=>a+r[4],0);
+    days.push({ds,d,per,tot,inv,br,pieces}); }
+  if(!DSEL||DSEL.slice(0,7)!==M.ym||!days.find(x=>x.ds===DSEL)) DSEL=(days.find(x=>x.tot>0)||days[0]||{}).ds;
+  const mtot=ids.map(id=>td.filter(r=>String(r.emp)===id).reduce((a,r)=>a+(+r.sales||0),0));
+  const minv=ids.map(id=>td.filter(r=>String(r.emp)===id).reduce((a,r)=>a+(+r.invoices||0),0));
+  const all=mtot.reduce((a,b)=>a+b,0), allInv=minv.reduce((a,b)=>a+b,0);
+  const mx=Math.max(1,...days.map(x=>x.tot));
+  const best=days.reduce((a,b)=>b.tot>(a?a.tot:-1)?b:a,null);
+  const wdn=ds=>WD[new Date(ds+"T12:00:00Z").getUTCDay()];
+  const kp=(l,v,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
+  const today=days.find(x=>x.ds===riyadhToday());
+  const table=`<div class="card"><h3>المبيعات اليومية لكل موظف <small>اضغط على أي يوم لتشوف التفاصيل</small></h3>
+    <div class="tw"><table class="dtab"><tr><th>اليوم</th>${ids.map(id=>`<th>${esc(shortName(names[id]))}</th>`).join("")}<th>المجموع</th><th class="hide-m">القطع</th></tr>
+    ${days.map(x=>`<tr class="drow ${x.ds===DSEL?"sel":""} ${x.tot?"":"zero"}" data-day="${x.ds}"><td><b class="num">${x.d}</b> <small class="muted">${wdn(x.ds)}</small></td>
+      ${x.per.map((r,i)=>`<td class="num">${+r.sales?`${fmt(r.sales)}<small class="muted hide-m"> · ${fmt(r.invoices)}ف</small>`:'<span class="muted">—</span>'}</td>`).join("")}
+      <td class="num"><div class="dbar"><i style="width:${x.tot/mx*100}%"></i><b>${fmt(x.tot)}</b></div></td><td class="num hide-m">${fmt(x.pieces)}</td></tr>`).join("")}
+    <tr class="dsum"><td><b>مجموع الشهر</b></td>${mtot.map((v,i)=>`<td class="num"><b>${fmt(v)}</b><small class="muted hide-m"> · ${fmt(minv[i])}ف</small></td>`).join("")}<td class="num"><b>${fmt(all)}</b></td><td class="num hide-m"><b>${fmt(dp.filter(r=>r[3]!=="بكجات").reduce((a,r)=>a+r[4],0))}</b></td></tr>
+    </table></div><div class="muted" style="font-size:12px;margin-top:8px">ف = فواتير · المبالغ بالريال شاملة الضريبة</div></div>`;
+  return `<div class="grid g4">
+    ${kp("مجموع الشهر (الفريق)",`${fmt(all)} <small>ريال</small>`,`${fmt(allInv)} فاتورة`)}
+    ${kp("اليوم",`${fmt(today?today.tot:0)} <small>ريال</small>`,today?`${fmt(today.inv)} فاتورة · ${fmt(today.pieces)} قطعة`:"")}
+    ${kp("متوسط اليوم",`${fmt(days.filter(x=>x.ds<riyadhToday()||!M.isCur).length?all/Math.max(1,(M.isCur?lastDay:M.days)):0)} <small>ريال</small>`,"")}
+    ${kp("أفضل يوم",best&&best.tot?`${fmt(best.tot)} <small>ريال</small>`:"—",best&&best.tot?`${wdn(best.ds)} ${best.d} ${MONTHS[+M.ym.slice(5)-1]}`:"")}
+  </div><div class="grid gday" style="margin-top:14px;align-items:start">${table}${dayDetail(DSEL,ids,names,cell,dp)}</div>`;
+}
+function dayDetail(ds,ids,names,cell,dp){
+  if(!ds) return "";
+  const d=new Date(ds+"T12:00:00Z"), lab=`${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  const cards=ids.map(id=>{ const r=cell[ds+"|"+id]||{sales:0,invoices:0,makeup:0,bundles:0}; const rows=dp.filter(x=>x[0]===ds&&String(x[1])===id).sort((a,b)=>b[4]-a[4]);
+    const prod=rows.filter(x=>x[3]!=="بكجات"), bn=rows.filter(x=>x[3]==="بكجات");
+    const byG={}; prod.forEach(x=>{ byG[x[3]]=(byG[x[3]]||0)+x[4]; });
+    const pcs=prod.reduce((a,x)=>a+x[4],0);
+    return `<div class="dcard"><div class="dhead"><b>${esc(names[id])}</b><span class="num">${fmt(r.sales)} <small>ريال</small></span></div>
+      <div class="muted" style="font-size:12.5px;margin:2px 0 8px"><span class="num">${fmt(r.invoices)}</span> فاتورة · <span class="num">${fmt(pcs)}</span> قطعة${+r.invoices?` · متوسط <span class="num">${fmt(r.sales/r.invoices)}</span>`:""}</div>
+      ${Object.keys(byG).length?`<div class="dchips">${GORDER.filter(g=>byG[g]).map(g=>`<span class="pill p-info">${g} <b class="num">${fmt(byG[g])}</b></span>`).join("")}${bn.length?`<span class="pill p-gold">بكجات <b class="num">${fmt(bn.reduce((a,x)=>a+x[4],0))}</b></span>`:""}</div>`:""}
+      ${prod.length?`<table class="dprod"><tr><th>المنتج</th><th>العدد</th><th>المبلغ</th></tr>${prod.map(x=>`<tr><td>${esc(pname(x[2]))}${x[3]!=="عطور"?` <small class="muted">${x[3]}</small>`:""}</td><td class="num"><b>${fmt(x[4])}</b></td><td class="num">${fmt(x[5])}</td></tr>`).join("")}</table>`:`<div class="empty" style="padding:10px">ما باع شيء هذا اليوم</div>`}
+      ${bn.length?`<div class="muted" style="font-size:12px;margin-top:6px">البكجات: ${bn.map(x=>`${esc(pname(x[2]))} ×${fmt(x[4])}`).join("، ")}</div>`:""}
+    </div>`; }).join("");
+  return `<div class="card"><h3>تفاصيل ${lab}</h3>${cards}</div>`;
+}
+function bindDay(){ document.querySelectorAll("[data-day]").forEach(r=>r.onclick=()=>{ DSEL=r.dataset.day; render(); const el=document.querySelector(".dcard"); if(el&&window.innerWidth<900) el.scrollIntoView({behavior:"smooth",block:"start"}); }); }
 
 /* ---------- تشغيل ---------- */
 (function(){ const a=store.get("sultana-auth"); if(a){ $("#main").innerHTML='<div class="grid g4"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'; $("#app").classList.remove("hidden"); refresh(); } else showLogin(); })();
