@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة أداء المنار</title>
+<meta name="theme-color" content="#0B6E79">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0B6E79;--teal-d:#074E57;--teal-l:#E3F1F2;--teal-m:#3FA7B2;--gold:#C8A464;--gold-l:#F6EEDD;--bg:#F3F5F6;--card:#fff;--ink:#16232A;--muted:#6B7A80;--line:#E6EAEC;--good:#1F9D6B;--good-l:#E3F5EC;--warn:#D9822B;--warn-l:#FCEBD8;--bad:#C8483D;--bad-l:#FBE4E1;--shadow:0 1px 2px rgba(16,40,46,.05),0 6px 20px rgba(16,40,46,.06)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.hidden{display:none!important}
+header{background:linear-gradient(120deg,#0E8290,var(--teal) 45%,var(--teal-d));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 24px 0;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px rgba(7,78,87,.25)}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hrow img{height:16px}
+.hrow h1{font-size:19px;margin:0;font-weight:700}
+.hrow .sp{flex:1}
+.hsel{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 12px;font-weight:600}
+.hsel option{color:#16232A}
+.hbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.hbtn svg{width:16px;height:16px}
+.upd{font-size:12px;opacity:.8}
+nav.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:none;border:0;color:rgba(255,255,255,.75);padding:10px 16px;font-weight:600;font-size:14.5px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:#fff;border-bottom-color:var(--gold)}
+main{padding:18px 24px 40px;max-width:1400px;margin:0 auto}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 small{color:var(--muted);font-weight:400;font-size:12px}
+.kpi .l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:26px;font-weight:700;margin-top:4px;line-height:1.2}
+.kpi .v small{font-size:13px;color:var(--muted);font-weight:500}
+.kpi .s{font-size:12.5px;margin-top:6px}
+.up{color:var(--good)}.dn{color:var(--bad)}.wn{color:var(--warn)}.gd{color:#8A6A2E}
+.bar-track{height:8px;background:#EEF1F2;border-radius:99px;overflow:hidden;margin-top:8px;position:relative}
+.bar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal-m))}
+.bar-track b{position:absolute;top:-3px;width:2px;height:14px;background:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.legend i.dash{background:repeating-linear-gradient(90deg,#9DB8BC 0 4px,transparent 4px 7px)!important}
+svg text{font-family:inherit}
+.insights{display:flex;flex-direction:column;gap:10px}
+.ins{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#F7F9F9;font-size:13.5px}
+.ins i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:16px}
+.ins.good i{background:var(--good-l)}.ins.warn i{background:var(--warn-l)}.ins.bad i{background:var(--bad-l)}.ins.info i{background:var(--teal-l)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;color:var(--teal-d);background:var(--teal-l);padding:9px 10px;font-weight:600;white-space:nowrap}
+th:first-child{border-radius:0 10px 10px 0}th:last-child{border-radius:10px 0 0 10px}
+td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.p-good{background:var(--good-l);color:var(--good)}.p-warn{background:var(--warn-l);color:var(--warn)}.p-bad{background:var(--bad-l);color:var(--bad)}.p-info{background:var(--teal-l);color:var(--teal-d)}.p-gold{background:var(--gold-l);color:#8A6A2E}
+.hb{display:grid;grid-template-columns:minmax(110px,38%) 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.hb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{height:12px;background:#EEF1F2;border-radius:6px;overflow:hidden}
+.hb .t i{display:block;height:100%;border-radius:6px;background:var(--teal)}
+.hb b{text-align:left;font-weight:600}
+.emp-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.emp-card .nm{font-weight:700;font-size:15.5px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mini div{background:#F7F9F9;border-radius:10px;padding:8px}
+.mini small{display:block;color:var(--muted);font-size:11.5px}
+.mini b{font-size:15px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#0E8290,var(--teal) 45%,var(--teal-d));padding:20px}
+.lbox{background:#fff;border-radius:22px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lbox h2{margin:0 0 4px}.lbox p{margin:0 0 18px;color:var(--muted)}
+.lbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;margin-bottom:10px;outline:none;text-align:right}
+.lbox input:focus{border-color:var(--teal)}
+.lbox button{width:100%;height:50px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.err{color:var(--bad);min-height:20px;font-size:13px;margin-bottom:6px}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,#E9EDEF 25%,#F3F5F6 50%,#E9EDEF 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12{grid-template-columns:1fr}}
+@media (max-width:560px){main{padding:14px 12px 30px}header{padding-left:14px;padding-right:14px}.g2{grid-template-columns:1fr}.kpi .v{font-size:22px}.hrow h1{font-size:16px}.upd{width:100%}}
+@media print{header{position:static}nav.tabs,.hbtn{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}}
+.chips-row{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chipf{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;font-size:13.5px;font-weight:600;cursor:pointer}
+.chipf.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.esearch{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:10px;outline:none}
+.esearch:focus{border-color:var(--teal)}
+@media(max-width:640px){.prow{grid-template-columns:1fr auto!important;row-gap:4px}.prow .n{white-space:normal!important;overflow:visible!important}.prow .t{grid-column:1/-1;order:3}.pidx{grid-template-columns:22px 1fr auto!important}}
+.plist{max-height:640px;overflow-y:auto;padding-left:4px}
+@media print{.plist{max-height:none}}
+.sumcard{border-top:4px solid var(--gold);margin-bottom:14px}
+.sumk{margin-bottom:12px}.sumk .l{font-size:12px;color:var(--muted)}.sumk .v{font-size:22px;font-weight:700}.sumk .v small{font-size:12px;color:var(--muted);font-weight:400}
+.g3{grid-template-columns:repeat(3,1fr)}
+.sumtxt{margin-top:12px}.sumtxt summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:13.5px}
+.sumtxt pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.9;background:#F6F8F8;border-radius:10px;padding:12px;margin:8px 0 0}
+.copybtn{margin-top:10px;border:0;background:var(--teal);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;font-family:inherit}
+@media print{.copybtn,.sumtxt{display:none}}
+.gday{grid-template-columns:1.25fr 1fr}@media (max-width:1000px){.gday{grid-template-columns:1fr}}
+.dtab td,.dtab th{white-space:nowrap}
+.drow{cursor:pointer}.drow:hover td{background:#F4F8F8}.drow.sel td{background:var(--teal-l,#E3F0F0)}.drow.zero td{opacity:.55}
+.dbar{position:relative;min-width:110px;height:22px;border-radius:6px;background:#F1F4F4;overflow:hidden}.dbar i{position:absolute;inset:0 0 0 auto;background:#CFE5E4;border-radius:6px}.dbar b{position:relative;padding:0 8px;line-height:22px}
+.dsum td{border-top:2px solid var(--line,#E5E9EA);background:#FAFAF7}
+.dcard{border:1px solid #EEF1F2;border-radius:12px;padding:12px;margin-bottom:10px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.dhead span{font-weight:700;color:var(--teal)}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.dprod{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.dprod th:nth-child(2),.dprod th:nth-child(3){width:52px}.dprod td:first-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}.dprod td small{display:block}.dprod th{text-align:start;color:var(--muted);font-weight:500;font-size:12px;padding:4px 6px;border-bottom:1px solid #EEF1F2}.dprod td{padding:5px 6px;border-bottom:1px solid #F4F6F6}
+@media(max-width:640px){.hide-m{display:none}.dbar{min-width:64px}.dtab td,.dtab th{padding-left:6px;padding-right:6px}}
+.dav{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--teal);color:#fff;font-weight:700;vertical-align:middle;margin-inline-end:8px;flex:none}
+.dhead b,.emp-card .nm,.chipf{display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<section id="login" class="hidden"><div class="lbox">
+  <img src="../icon-192.png" alt="" style="width:54px;border-radius:14px;margin-bottom:10px">
+  <h2>لوحة أداء فرع المنار</h2><p>للمشرف فقط — ادخل برقمك ورمزك</p>
+  <form id="lf"><input id="lid" inputmode="numeric" placeholder="الرقم الوظيفي" required><input id="lpin" type="password" inputmode="numeric" placeholder="الرمز" required>
+  <div class="err" id="lerr"></div><button id="lbtn">دخول</button></form>
+</div></section>
+
+<div id="app" class="hidden">
+<header>
+  <div class="hrow">
+    <img src="../wordmark-white.png" alt="MATCH">
+    <h1>لوحة أداء فرع المنار</h1>
+    <span class="sp"></span>
+    <select class="hsel" id="monthSel"></select>
+    <button class="hbtn" id="refBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>تحديث</button>
+    <button class="hbtn" id="prBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>PDF</button>
+    <span class="upd" id="upd"></span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="day">اليومي</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button>
+  </nav>
+</header>
+<main id="main"></main>
+</div>
+
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbyK3ib5kgMXHcBNMiisuytpNJfP6BUjLTcj9T5mc3Zh01ygbLivsZFatKXlHmggl5W4/exec";
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const C={teal:"#0B6E79",tealM:"#3FA7B2",tealL:"#9DB8BC",gold:"#C8A464",goldL:"#E8D6B0",grid:"#EEF1F2",ink:"#16232A",muted:"#6B7A80",good:"#1F9D6B",bad:"#C8483D",warn:"#D9822B"};
+const PAL=[C.teal,C.gold,C.tealM,"#8E6FB0","#D9822B","#9DB8BC","#5B8C5A","#C8483D"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(n==null||isNaN(n))?"—":Math.round(n).toLocaleString("en-US");
+const fmt1=n=>(n==null||isNaN(n))?"—":(Math.round(n*10)/10).toLocaleString("en-US");
+const pct=p=>(p==null||isNaN(p)||!isFinite(p))?"—":(Math.round(p*1000)/10)+"%";
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ymLabel=ym=>{const [y,m]=ym.split("-");return MONTHS[+m-1]+" "+y;};
+const dim=ym=>{const [y,m]=ym.split("-").map(Number);return new Date(y,m,0).getDate();};
+const riyadhToday=()=>{const d=new Date(Date.now()+3*3600e3);return d.toISOString().slice(0,10);};
+const shortName=n=>{const p=String(n||"").split(" ");return p.length>1?p[0]+" "+p[1].slice(0,1)+".":p[0];};
+
+let D=null, PAGE="ov", MONTH=null;
+
+/* ---------- auth ---------- */
+async function load(id,pin){ const r=await fetch(API_URL+"?id="+encodeURIComponent(id)+"&pin="+encodeURIComponent(pin)); return r.json(); }
+function showLogin(msg){ $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); if(msg) $("#lerr").textContent=msg; }
+$("#lf").onsubmit=async e=>{ e.preventDefault(); const id=$("#lid").value.trim(), pin=$("#lpin").value.trim(); $("#lbtn").textContent="جاري الدخول…";
+  try{ const d=await load(id,pin); if(!d.ok){ $("#lerr").textContent=d.error||"تعذر الدخول"; return; }
+    if(!d.me.supervisor||!d.analytics){ $("#lerr").textContent="هذي اللوحة للمشرف فقط"; return; }
+    store.set("manar-auth",{id,pin}); start(d);
+  }catch(err){ $("#lerr").textContent="تأكد من الإنترنت"; } finally{ $("#lbtn").textContent="دخول"; } };
+async function refresh(){ const a=store.get("manar-auth"); if(!a) return showLogin();
+  $("#refBtn").disabled=true; try{ const d=await load(a.id,a.pin); if(d.ok&&d.analytics){ start(d); } else showLogin(d.ok?"هذي اللوحة للمشرف فقط":(d.error||"")); }
+  catch(e){ if(!D) $("#main").innerHTML='<div class="card empty">تعذر الاتصال بالبيانات</div>'; } finally{ $("#refBtn").disabled=false; } }
+$("#refBtn").onclick=refresh; $("#prBtn").onclick=()=>window.print();
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ PAGE=b.dataset.p; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); window.scrollTo({top:0}); });
+
+function start(d){
+  D=d; $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const months=Object.keys(d.analytics||{}).sort().reverse();
+  if(!MONTH||!months.includes(MONTH)) MONTH=months[0];
+  $("#monthSel").innerHTML=months.map(m=>`<option value="${m}" ${m===MONTH?"selected":""}>${ymLabel(m)}</option>`).join("");
+  $("#monthSel").onchange=e=>{ MONTH=e.target.value; render(); };
+  $("#upd").textContent="آخر تحديث: "+(d.updated||"");
+  render();
+}
+
+/* ---------- حسابات ---------- */
+function model(ym){
+  const A=D.analytics[ym]; if(!A) return null;
+  const label=ymLabel(ym), days=dim(ym), today=riyadhToday();
+  const isCur=today.slice(0,7)===ym;
+  const elapsed=isCur?+today.slice(8,10):days;           // يشمل اليوم
+  const done=isCur?elapsed-1:days;                        // أيام مكتملة
+  const daily=Array.from({length:days},(_,i)=>{ const ds=ym+"-"+String(i+1).padStart(2,"0"); const r=(A.daily||[]).find(x=>x[0]===ds); return {d:i+1,date:ds,s:r?r[1]:0,n:r?r[2]:0,it:r?r[3]:0}; });
+  const sales=daily.reduce((a,b)=>a+b.s,0), inv=daily.reduce((a,b)=>a+b.n,0), items=daily.reduce((a,b)=>a+b.it,0);
+  const br=(D.branchHistory||[]).find(b=>b.month===label)||{};
+  const target=+br.target||0;
+  const doneSales=daily.slice(0,done).reduce((a,b)=>a+b.s,0);
+  const runRate=done>0?doneSales/done:null;
+  const forecast=isCur?(runRate!=null?doneSales+runRate*(days-done):null):sales;
+  const expected=target?target*(isCur?done:days)/days:null;
+  const remaining=target?Math.max(0,target-sales):null;
+  const daysLeft=isCur?days-done:0;
+  const needPerDay=(target&&daysLeft>0)?remaining/daysLeft:null;
+  // الشهر السابق
+  const [y,m]=ym.split("-").map(Number); const pd=new Date(y,m-2,1); const pym=pd.getFullYear()+"-"+String(pd.getMonth()+1).padStart(2,"0");
+  const P=D.analytics[pym];
+  let prev=null;
+  if(P){ const pdaily=Array.from({length:dim(pym)},(_,i)=>{ const ds=pym+"-"+String(i+1).padStart(2,"0"); const r=(P.daily||[]).find(x=>x[0]===ds); return r?r[1]:0; });
+    const n=isCur?(done>0?done:elapsed):days; const samePeriod=pdaily.slice(0,n).reduce((a,b)=>a+b,0); const pinv=(P.daily||[]).reduce((a,b)=>a+b[2],0), psales=pdaily.reduce((a,b)=>a+b,0), pitems=(P.daily||[]).reduce((a,b)=>a+b[3],0);
+    prev={ym:pym,label:ymLabel(pym),daily:pdaily,samePeriod,sales:psales,avg:pinv?psales/pinv:null,upt:pinv?pitems/pinv:null,inv:pinv}; }
+  const bundles=Object.values(A.emp||{}).reduce((a,e)=>a+(+e[4]>0?+e[4]:0),0);
+  const makeupSales=(A.cat["مكياج"]||0)+(A.cat["بوكسات مكياج"]||0);
+  const catTotal=Object.values(A.cat||{}).reduce((a,b)=>a+b,0);
+  const compSales=isCur&&done>0?doneSales:sales, compInv=isCur&&done>0?daily.slice(0,done).reduce((a,b)=>a+b.n,0):inv, compDays=isCur?(done>0?done:elapsed):days;
+  return {compSales,compInv,compDays,ym,label,A,days,isCur,elapsed,done,daily,sales,inv,items,avg:inv?sales/inv:null,upt:inv?items/inv:null,target,expected,remaining,daysLeft,needPerDay,forecast,runRate,prev,bundles,makeupSales,catTotal,rank:br.rank,branches:(D.branch||{}).branches};
+}
+const HIDDEN=new Set(["5698"]); // عبدالله السهلي — انتقل من الفرع
+function activeIds(){ return new Set((D.resultsAll||[]).map(r=>String(r.id)).filter(id=>!HIDDEN.has(id))); }
+function teamModel(M){
+  const rows=(D.resultsAll||[]).filter(r=>r.month===M.label);
+  const ids=new Set([...rows.map(r=>r.id),...Object.keys(M.A.emp||{}).filter(k=>/^\d+$/.test(k))]);
+  return [...ids].map(id=>{ const r=rows.find(x=>x.id===id)||{}; const e=(M.A.emp||{})[id]||[0,0,0,0,0];
+    const sales=r.sales!=null?r.sales:e[0], inv=r.invoices!=null?r.invoices:e[1];
+    const target=r.target||0, p=target?sales/target:null, exp=target?(M.isCur?M.done/M.days:1):null;
+    const need=(target&&M.daysLeft>0)?Math.max(0,target-sales)/M.daysLeft:null;
+    const nm=r.name||((D.resultsAll||[]).find(x=>x.id===id)||{}).name||id;
+    return {id,name:nm,sales,inv,target,p,exp,need,avg:inv?sales/inv:null,upt:e[1]?e[2]/e[1]:null,items:e[2],makeup:r.makeup!=null?r.makeup:e[3],bundles:r.bundles!=null?r.bundles:e[4],bpi:inv?(r.bundles!=null?r.bundles:e[4])/inv:null,share:M.sales?sales/M.sales:null};
+  }).filter(x=>(x.sales>0||x.target>0)&&activeIds().has(x.id)).sort((a,b)=>b.sales-a.sales);
+}
+
+/* ---------- رسومات SVG ---------- */
+function lineChart(series,{w=760,h=260,max,xLabels,yFmt=fmt}={}){
+  const pad={l:8,r:52,t:14,b:26}; const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const n=Math.max(...series.map(s=>s.data.length)); const mx=max||Math.max(1,...series.flatMap(s=>s.data.filter(v=>v!=null)));
+  const X=i=>pad.l+iw*(n<=1?0:i/(n-1)), Y=v=>pad.t+ih*(1-v/mx);
+  let g=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="direction:ltr">`;
+  for(let k=0;k<=4;k++){ const v=mx*k/4,y=Y(v); g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="${C.grid}"/><text x="${w-pad.r+6}" y="${y+4}" font-size="11" fill="${C.muted}">${yFmt(v)}</text>`; }
+  (xLabels||[]).forEach((t,i)=>{ if(t) g+=`<text x="${X(i)}" y="${h-6}" font-size="11" fill="${C.muted}" text-anchor="middle">${t}</text>`; });
+  series.forEach(s=>{ const pts=s.data.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean); if(!pts.length) return;
+    if(s.area){ g+=`<path d="M${pts[0][0]},${Y(0)} L${pts.map(p=>p.join(",")).join(" L")} L${pts[pts.length-1][0]},${Y(0)} Z" fill="${s.color}" opacity=".10"/>`; }
+    g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.width||2.5}" ${s.dash?'stroke-dasharray="6 5"':""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.dot){ const p=pts[pts.length-1]; g+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`; } });
+  return g+"</svg>";
+}
+function barChart(vals,{w=760,h=240,labels=[],colors,overlay,yFmt=fmt,hi=[],valLabels=false}={}){
+  const pad={l:8,r:52,t:16,b:26}; const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b; const n=vals.length;
+  const mx=Math.max(1,...vals,...(overlay||[]).filter(v=>v!=null)); const bw=iw/n; const Y=v=>pad.t+ih*(1-v/mx);
+  let g=`<svg viewBox="0 0 ${w} ${h}" width="100%" style="direction:ltr">`;
+  for(let k=0;k<=4;k++){ const v=mx*k/4,y=Y(v); g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="${C.grid}"/><text x="${w-pad.r+6}" y="${y+4}" font-size="11" fill="${C.muted}">${yFmt(v)}</text>`; }
+  vals.forEach((v,i)=>{ const x=pad.l+i*bw+bw*.16, bh=ih*v/mx; const col=colors?colors[i]:(hi.includes(i)?C.gold:C.teal);
+    if(v>0) g+=`<rect x="${x}" y="${Y(v)}" width="${bw*.68}" height="${bh}" rx="${Math.min(5,bw*.2)}" fill="${col}"/>`;
+    if(valLabels&&v>0) g+=`<text x="${x+bw*.34}" y="${Y(v)-5}" font-size="10.5" text-anchor="middle" fill="${C.ink}">${yFmt(v)}</text>`;
+    if(labels[i]) g+=`<text x="${x+bw*.34}" y="${h-7}" font-size="11" text-anchor="middle" fill="${C.muted}">${labels[i]}</text>`; });
+  if(overlay){ const pts=overlay.map((v,i)=>v==null?null:[pad.l+i*bw+bw*.5,Y(v)]).filter(Boolean); g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${C.tealL}" stroke-width="2" stroke-dasharray="5 4"/>`; }
+  return g+"</svg>";
+}
+function gauge(p,sub){
+  const r=78,cx=100,cy=96,v=Math.max(0,Math.min(1,p||0));
+  const pt=a=>[cx+r*Math.cos(Math.PI*(1-a)),cy-r*Math.sin(Math.PI*(1-a))]; const [x1,y1]=pt(0),[x2,y2]=pt(1),[xp,yp]=pt(Math.max(.001,v));
+  return `<svg viewBox="0 0 200 125" width="100%" style="max-width:260px;display:block;margin:auto"><path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${C.grid}" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M${x1},${y1} A${r},${r} 0 0 1 ${xp},${yp}" stroke="${C.teal}" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <text x="100" y="90" font-size="27" font-weight="700" text-anchor="middle" fill="${C.teal}">${pct(p)}</text><text x="100" y="112" font-size="11" text-anchor="middle" fill="${C.muted}">${sub}</text></svg>`;
+}
+function donut(parts,center,sub){
+  const tot=parts.reduce((a,b)=>a+b.v,0)||1; let a=0; let g=`<svg viewBox="0 0 200 200" width="100%" style="max-width:220px;display:block;margin:auto">`;
+  parts.forEach(p=>{ const f=p.v/tot; if(f<=0) return; const a2=a+f*2*Math.PI; const P=t=>[100+82*Math.sin(t),100-82*Math.cos(t)];
+    const [x1,y1]=P(a),[x2,y2]=P(a2-0.0001); g+=`<path d="M100,100 L${x1},${y1} A82,82 0 ${f>.5?1:0} 1 ${x2},${y2} Z" fill="${p.c}"/>`; a=a2; });
+  return g+`<circle cx="100" cy="100" r="52" fill="#fff"/><text x="100" y="98" font-size="17" font-weight="700" text-anchor="middle" fill="${C.ink}">${center}</text><text x="100" y="117" font-size="10.5" text-anchor="middle" fill="${C.muted}">${sub}</text></svg>`;
+}
+const kpi=(l,v,s,cls="")=>`<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div>${s?`<div class="s ${cls}">${s}</div>`:""}</div>`;
+const delta=(a,b)=>{ if(a==null||b==null||!b) return ""; const d=(a-b)/b; return `<span class="${d>=0?"up":"dn"}">${d>=0?"▲":"▼"} ${pct(Math.abs(d))}</span>`; };
+
+/* ---------- الصفحات ---------- */
+function render(){
+  const M=model(MONTH); if(!M){ $("#main").innerHTML='<div class="card empty">لا توجد بيانات لهذا الشهر</div>'; return; }
+  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):PAGE==="day"?pageDay(M):pageProducts(M);
+  bindEmp(); bindDay();
+  const cb=$("#copySum"); if(cb) cb.onclick=async()=>{ try{ await navigator.clipboard.writeText(window.__sum||""); cb.textContent="تم النسخ ✓"; setTimeout(()=>cb.textContent="نسخ الملخص",1800); }catch(e){ const d=document.querySelector(".sumtxt"); if(d) d.open=true; } };
+}
+
+function insights(M,T){
+  const out=[]; const A=M.A;
+  if(M.target){
+    if(M.isCur){
+      if(M.forecast!=null){ const f=M.forecast/M.target; out.push({c:f>=1?"good":f>=.8?"warn":"bad",i:f>=1?"🎯":"📈",t:`بالمعدل الحالي (${fmt(M.runRate)} ريال/يوم) التوقع لنهاية الشهر <b>${fmt(M.forecast)}</b> ريال = <b>${pct(f)}</b> من الهدف.`}); }
+      if(M.needPerDay) out.push({c:"info",i:"🧮",t:`عشان نحقق الهدف نحتاج <b>${fmt(M.needPerDay)}</b> ريال يوميًا لباقي الشهر (${M.daysLeft} يوم).`});
+    } else { const f=M.sales/M.target; out.push({c:f>=1?"good":f>=.8?"warn":"bad",i:f>=1?"🏆":"📊",t:`أغلق الشهر على <b>${fmt(M.sales)}</b> ريال = <b>${pct(f)}</b> من الهدف${M.rank?` · الترتيب ${M.rank} في المنطقة`:""}.`}); }
+  }
+  if(M.prev&&M.prev.samePeriod){ const d=(M.compSales-M.prev.samePeriod)/M.prev.samePeriod; out.push({c:d>=0?"good":"warn",i:d>=0?"⬆️":"⬇️",t:`أول ${M.compDays} ${M.compDays===1?"يوم":"أيام"} مقارنة بنفس الفترة من ${M.prev.label}: <b>${d>=0?"أعلى":"أقل"} بـ ${pct(Math.abs(d))}</b> (${fmt(M.compSales)} مقابل ${fmt(M.prev.samePeriod)} ريال).`}); }
+  const HA=(M.inv<100&&M.prev)?D.analytics[M.prev.ym]:A; const H=(HA.hour||[]).map((v,i)=>({h:i,s:v[0]})); const tot=H.reduce((a,b)=>a+b.s,0);
+  if(tot>2000){ const top=[...H].sort((a,b)=>b.s-a.s).slice(0,3).sort((a,b)=>a.h-b.h); out.push({c:"info",i:"⏰",t:`أقوى الساعات: <b>${top.map(x=>hourLbl(x.h)).join("، ")}</b> — تجيب ${pct(top.reduce((a,b)=>a+b.s,0)/tot)} من المبيعات. خل أقوى البائعين متواجدين فيها.`}); }
+  const W=(M.inv<100&&M.prev)?wdAvg({...M,A:D.analytics[M.prev.ym],daily:Array.from({length:dim(M.prev.ym)},(_,i)=>{const ds=M.prev.ym+"-"+String(i+1).padStart(2,"0");const r=(D.analytics[M.prev.ym].daily||[]).find(x=>x[0]===ds);return {date:ds,s:r?r[1]:0};}),isCur:false,days:dim(M.prev.ym)}):wdAvg(M); if(W.filter(x=>x.days).length>=5){ const s=[...W].filter(x=>x.days).sort((a,b)=>b.avg-a.avg); out.push({c:"info",i:"📅",t:`أقوى يوم <b>${s[0].name}</b> (${fmt(s[0].avg)} ريال بالمتوسط) وأضعف يوم <b>${s[s.length-1].name}</b> (${fmt(s[s.length-1].avg)}).`}); }
+  if(M.catTotal){ const mk=M.makeupSales/M.catTotal; out.push({c:mk>=.08?"good":"warn",i:"💄",t:`المكياج <b>${pct(mk)}</b> من المبيعات (${fmt(M.makeupSales)} ريال)${mk<.08?" — فرصة: اقترحوا قطعة مكياج مع كل عطر.":"."}`}); }
+  if(M.inv){ const bpi=M.bundles/M.inv; out.push({c:bpi>=.25?"good":"warn",i:"🎁",t:`البكجات: <b>${fmt(M.bundles)}</b> بكج (${fmt1(bpi*100)} لكل 100 فاتورة)${M.prev&&M.prev.avg?` · متوسط الفاتورة ${fmt(M.avg)} مقابل ${fmt(M.prev.avg)} الشهر اللي قبل`:""}.`}); }
+  if(T&&T.length&&T[0].target){ const lead=[...T].filter(x=>x.p!=null).sort((a,b)=>b.p-a.p)[0]; if(lead) out.push({c:"good",i:"⭐",t:`الأعلى تحقيقًا: <b>${esc(lead.name)}</b> بنسبة ${pct(lead.p)} من هدفه.`}); }
+  return out;
+}
+const hourLbl=h=>{ const s=h%12===0?12:h%12; const e=(h+1)%12===0?12:(h+1)%12; const ap=(h+1)%24<12&&h!==23?((h+1)%24===12?"م":"ص"):(h===23?"ص":"م"); return `<span class="ltr">${s}–${e}</span> ${h<11||h===23?"ص":"م"}`; };
+function wdAvg(M){ const cnt=Array(7).fill(0); M.daily.slice(0,M.isCur?M.elapsed:M.days).forEach(d=>{ if(d.s>0) cnt[new Date(d.date+"T12:00:00").getDay()]++; });
+  return (M.A.wd||[]).map((v,i)=>({i,name:WD[i],sales:v[0],inv:v[1],days:cnt[i],avg:cnt[i]?v[0]/cnt[i]:0})); }
+
+function pageOverview(M){
+  const T=teamModel(M);
+  const cum=[]; let c=0; M.daily.forEach((d,i)=>{ c+=d.s; cum.push(i<(M.isCur?M.elapsed:M.days)?c:null); });
+  const tgt=M.target?M.daily.map((d,i)=>M.target*(i+1)/M.days):null;
+  let pc=null; if(M.prev){ let s=0; pc=M.daily.map((d,i)=>{ s+=M.prev.daily[i]||0; return i<M.prev.daily.length?s:null; }); }
+  const mx=Math.max(M.target||0,...cum.filter(v=>v!=null),...(pc||[]).filter(v=>v!=null),M.forecast||0)*1.05;
+  const series=[]; if(tgt) series.push({data:tgt,color:C.gold,width:2,dash:true}); if(pc) series.push({data:pc,color:C.tealL,width:2,dash:true}); series.push({data:cum,color:C.teal,width:3,area:true,dot:true});
+  const xl=M.daily.map(d=>d.d%5===1||d.d===M.days?String(d.d):"");
+  const p=M.target?M.sales/M.target:null, ep=M.target&&M.isCur?M.done/M.days:null;
+  const ins=insights(M,T);
+  return summaryCard(M)+`
+  <div class="grid g4">
+    ${kpi(`مبيعات ${M.isCur?"الشهر حتى الآن":"الشهر"}`,`${fmt(M.sales)} <small>ريال</small>`,M.prev?`${delta(M.compSales,M.prev.samePeriod)} عن نفس الفترة من ${M.prev.label}${M.isCur&&M.done>0?" (للأيام المكتملة)":""}`:"")}
+    ${kpi("هدف الفرع",M.target?`${fmt(M.target)} <small>ريال</small>`:"—",M.target?`<div class="bar-track"><i style="width:${Math.min(100,(p||0)*100)}%"></i>${ep!=null?`<b style="right:${ep*100}%"></b>`:""}</div><div style="margin-top:6px">${pct(p)} محقق${ep!=null?` · المفروض ${pct(ep)}`:""}</div>`:"")}
+    ${kpi(M.isCur?"التوقع لنهاية الشهر":"نسبة التحقيق",M.isCur?(M.forecast!=null?`${fmt(M.forecast)} <small>ريال</small>`:"—"):pct(p),M.isCur&&M.target&&M.forecast!=null?`${pct(M.forecast/M.target)} من الهدف`:(M.rank?`الترتيب ${M.rank} من ${M.branches||"—"}`:""),M.isCur&&M.forecast!=null&&M.target?(M.forecast>=M.target?"up":"dn"):"")}
+    ${kpi(M.isCur?"المطلوب يوميًا":"متوسط اليوم",M.isCur?(M.needPerDay!=null?`${fmt(M.needPerDay)} <small>ريال</small>`:"—"):`${fmt(M.sales/M.days)} <small>ريال</small>`,M.isCur&&M.runRate!=null?`المعدل الحالي ${fmt(M.runRate)} ريال/يوم`:"",M.isCur&&M.runRate!=null&&M.needPerDay!=null?(M.runRate>=M.needPerDay?"up":"dn"):"")}
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    ${kpi("الفواتير",fmt(M.inv),M.prev?`${delta(M.compInv/M.compDays,M.prev.inv/dim(M.prev.ym))} يوميًا مقابل ${M.prev.label}`:"")}
+    ${kpi("متوسط الفاتورة",`${fmt(M.avg)} <small>ريال</small>`,M.prev?`${delta(M.avg,M.prev.avg)} (كان ${fmt(M.prev.avg)})`:"")}
+    ${kpi("قطع لكل فاتورة",fmt1(M.upt),M.prev?`${delta(M.upt,M.prev.upt)} (كان ${fmt1(M.prev.upt)})`:"")}
+    ${kpi("البكجات · المكياج",`${fmt(M.bundles)} · ${fmt(M.makeupSales)}<small> ر</small>`,M.catTotal?`المكياج ${pct(M.makeupSales/M.catTotal)} من المبيعات`:"")}
+  </div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>المسار التراكمي مقابل الهدف <small>ريال</small></h3>${lineChart(series,{max:mx,xLabels:xl,h:280})}
+      <div class="legend"><span><i style="background:${C.teal}"></i>${M.label}</span>${tgt?`<span><i class="dash" style="background:${C.gold}"></i>مسار الهدف</span>`:""}${pc?`<span><i class="dash"></i>${M.prev.label}</span>`:""}</div></div>
+    <div class="card"><h3>نصائح وملاحظات <small>تلقائية من الأرقام</small></h3><div class="insights">${ins.map(x=>`<div class="ins ${x.c}"><i>${x.i}</i><div>${x.t}</div></div>`).join("")||'<div class="empty">ما فيه بيانات كافية</div>'}</div></div>
+  </div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>المبيعات اليومية <small>الأعمدة ${M.label} · الخط المتقطع ${M.prev?M.prev.label:""}</small></h3>
+      ${barChart(M.daily.map(d=>d.s),{labels:M.daily.map(d=>d.d%2===1?String(d.d):""),overlay:M.prev?M.daily.map((d,i)=>M.prev.daily[i]??null):null,hi:M.isCur?[M.elapsed-1]:[]})}</div>
+    <div class="card"><h3>تحقيق هدف الفرع</h3>${gauge(p,M.target?`من ${fmt(M.target)} ريال`:"الهدف غير محدد")}
+      <div class="mini"><div><small>المتبقي</small><b class="num">${fmt(M.remaining)}</b></div><div><small>أيام باقية</small><b class="num">${M.daysLeft}</b></div><div><small>الترتيب</small><b class="num">${M.rank||"—"}</b></div></div></div>
+  </div>`;
+}
+
+function pageTeam(M){
+  const T=teamModel(M); if(!T.length) return '<div class="card empty">لا توجد بيانات للفريق</div>';
+  const st=x=>{ if(x.p==null) return '<span class="pill p-info">بدون هدف</span>'; const r=x.exp?x.p/x.exp:x.p; return r>=1?'<span class="pill p-good">على المسار</span>':r>=.8?'<span class="pill p-warn">قريب</span>':'<span class="pill p-bad">متأخر</span>'; };
+  const cards=T.map(x=>`<div class="card emp-card"><div class="top"><span class="nm">${dav(x.id,x.name)}${esc(x.name)}</span>${st(x)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span class="num" style="font-size:22px;font-weight:700">${fmt(x.sales)} <small style="font-size:12px;color:var(--muted);font-weight:500">ريال</small></span><span class="num" style="color:var(--muted)">من ${x.target?fmt(x.target):"—"}</span></div>
+    <div class="bar-track"><i style="width:${Math.min(100,(x.p||0)*100)}%"></i>${x.exp!=null&&x.target?`<b style="right:${Math.min(1,x.exp)*100}%"></b>`:""}</div>
+    <div class="note">${pct(x.p)} محقق${M.isCur&&x.need!=null?` · يحتاج <b class="num">${fmt(x.need)}</b> ريال يوميًا`:""}</div>
+    <div class="mini"><div><small>الفواتير</small><b class="num">${fmt(x.inv)}</b></div><div><small>متوسط الفاتورة</small><b class="num">${fmt(x.avg)}</b></div><div><small>قطع/فاتورة</small><b class="num">${fmt1(x.upt)}</b></div>
+    <div><small>المكياج</small><b class="num">${fmt(x.makeup)}</b></div><div><small>البكجات</small><b class="num">${fmt(x.bundles)}</b></div><div><small>حصته</small><b class="num">${pct(x.share)}</b></div></div></div>`).join("");
+  const maxS=Math.max(...T.map(x=>Math.max(x.sales,x.target||0)),1);
+  const comp=T.map(x=>`<div class="hb" style="grid-template-columns:110px 1fr 140px"><span class="n">${esc(shortName(x.name))}</span><div class="t" style="position:relative;height:18px"><i style="width:${x.sales/maxS*100}%;background:${x.p!=null&&x.p>=(x.exp||1)?C.teal:C.gold}"></i>${x.target?`<b style="position:absolute;top:-2px;right:${x.target/maxS*100}%;width:2px;height:22px;background:${C.ink}"></b>`:""}</div><b class="num"><span class="ltr">${fmt(x.sales)} / ${x.target?fmt(x.target):"—"}</span></b></div>`).join("");
+  const rows=T.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="num">${fmt(x.sales)}</td><td class="num">${x.target?fmt(x.target):"—"}</td><td>${x.p!=null?`<span class="pill ${x.p>=(x.exp||1)?"p-good":x.p>=(x.exp||1)*.8?"p-warn":"p-bad"}">${pct(x.p)}</span>`:"—"}</td><td class="num">${fmt(x.inv)}</td><td class="num">${fmt(x.avg)}</td><td class="num">${fmt1(x.upt)}</td><td class="num">${fmt(x.makeup)}</td><td class="num">${fmt(x.bundles)}</td><td class="num">${x.bpi!=null?fmt1(x.bpi*100):"—"}</td><td class="num">${pct(x.share)}</td></tr>`).join("");
+  return `<div class="grid g3">${cards}</div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>المبيعات مقابل الهدف <small>الخط الأسود = الهدف</small></h3>${comp}</div>
+    <div class="card"><h3>حصة كل موظف من المبيعات</h3><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px">${donut(T.map((x,i)=>({v:x.sales,c:PAL[i%PAL.length]})),fmt(M.sales),"ريال")}<div class="legend" style="flex-direction:column;font-size:13px;color:var(--ink)">${T.map((x,i)=>`<span><i style="background:${PAL[i%PAL.length]};width:12px;height:12px;border-radius:3px"></i>${esc(shortName(x.name))} · ${pct(x.share)}</span>`).join("")}</div></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>جدول المقارنة <small>${M.label}</small></h3><div class="tw"><table><tr><th>الموظف</th><th>المبيعات</th><th>الهدف</th><th>التحقيق</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>قطع/فاتورة</th><th>المكياج</th><th>البكجات</th><th>بكج لكل 100 فاتورة</th><th>الحصة</th></tr>${rows}</table></div></div>`;
+}
+
+function pageTime(M){
+  let A=M.A, src=M.label; const tot=(A.hour||[]).reduce((a,b)=>a+b[0],0);
+  if(M.inv<100&&M.prev){ A=D.analytics[M.prev.ym]; src=M.prev.label; }
+  const H=(A.hour||[]).map((v,i)=>({h:i,s:v[0],n:v[1]}));
+  const order=[...Array(24).keys()].map(i=>(i+8)%24); // من 8 الصباح لين 7 الصباح
+  const vis=order.filter(h=>H[h].s>0||(h>=9||h<=2));
+  const top3=[...H].sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.h);
+  const hv=vis.map(h=>H[h].s), hl=vis.map(h=>{const s=h%12===0?12:h%12;return s+(h<12?"ص":"م");});
+  const totH=H.reduce((a,b)=>a+b.s,0);
+  const W=wdAvg(M.A===A?M:{...M,A,daily:Array.from({length:dim(M.prev.ym)},(_,i)=>{const ds=M.prev.ym+"-"+String(i+1).padStart(2,"0");const r=(A.daily||[]).find(x=>x[0]===ds);return {date:ds,s:r?r[1]:0};}),isCur:false,days:dim(M.prev.ym)});
+  const best=Math.max(...W.map(x=>x.avg));
+  const hrows=vis.map(h=>`<tr><td>${hourLbl(h)}</td><td class="num">${fmt(H[h].s)}</td><td class="num">${fmt(H[h].n)}</td><td class="num">${H[h].n?fmt(H[h].s/H[h].n):"—"}</td><td class="num">${pct(totH?H[h].s/totH:null)}</td></tr>`).join("");
+  return `<div class="note" style="margin:0 4px 10px">${src!==M.label?`ℹ️ بيانات ${M.label} لسه قليلة، فالتحليل هنا مبني على ${src}.`:`التحليل مبني على ${src}.`}</div>
+  <div class="grid g21">
+    <div class="card"><h3>المبيعات حسب الساعة <small>الذهبي = أقوى 3 ساعات</small></h3>${barChart(hv,{labels:hl,hi:vis.map((h,i)=>top3.includes(h)?i:-1).filter(i=>i>=0),h:260})}
+      <div class="note">الفرع يبيع ${pct(top3.reduce((a,h)=>a+H[h].s,0)/(totH||1))} من مبيعاته في 3 ساعات بس: ${top3.sort((a,b)=>((a+16)%24)-((b+16)%24)).map(hourLbl).join("، ")}.</div></div>
+    <div class="card"><h3>متوسط المبيعات حسب اليوم <small>ريال لليوم الواحد</small></h3>
+      ${W.map(x=>`<div class="hb" style="grid-template-columns:70px 1fr 70px"><span>${x.name}</span><div class="t"><i style="width:${best?x.avg/best*100:0}%;background:${x.avg===best?C.gold:C.teal}"></i></div><b class="num">${fmt(x.avg)}</b></div>`).join("")}
+      <div class="note">المتوسط = مبيعات اليوم ÷ عدد مراته في الشهر.</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>تفاصيل الساعات <small>${src}</small></h3><div class="tw"><table><tr><th>الساعة</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>النسبة</th></tr>${hrows}</table></div></div>`;
+}
+
+function pageProducts(M){
+  const A=M.A; const cats=Object.entries(A.cat||{}).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+  const tot=cats.reduce((a,b)=>a+b.v,0);
+  const top=(A.top||[]); const mxq=Math.max(1,...top.map(t=>t[1]));
+  const st=(D.stock||[]).slice().sort((a,b)=>(a.days??999)-(b.days??999));
+  const P=M.prev?D.analytics[M.prev.ym]:null; const ptot=P?Object.values(P.cat||{}).reduce((a,b)=>a+b,0):0;
+  return `<div class="grid g12">
+    <div class="card"><h3>المبيعات حسب القسم <small>${M.label}</small></h3>${donut(cats.map((c,i)=>({v:c.v,c:PAL[i%PAL.length]})),fmt(tot),"ريال")}
+      <div style="margin-top:10px">${cats.map((c,i)=>{ const pv=P&&P.cat?P.cat[c.k]:null; return `<div class="hb" style="grid-template-columns:14px 1fr 70px 60px"><i style="width:12px;height:12px;border-radius:3px;background:${PAL[i%PAL.length]}"></i><span>${c.k}</span><b class="num">${fmt(c.v)}</b><span class="num" style="color:var(--muted);text-align:left">${pct(c.v/tot)}</span></div>`; }).join("")}</div>
+      ${P?`<div class="note">${M.prev.label}: العطور ${pct((P.cat["عطور"]||0)/(ptot||1))} · البوكسات ${pct((P.cat["بوكسات عطور"]||0)/(ptot||1))} · المكياج ${pct(((P.cat["مكياج"]||0)+(P.cat["بوكسات مكياج"]||0))/(ptot||1))}</div>`:""}</div>
+    <div class="card"><h3>الأكثر مبيعًا <small>بالقطعة · ${M.label}</small></h3>
+      ${top.map((t,i)=>`<div class="hb" style="grid-template-columns:24px minmax(120px,40%) 1fr 90px"><span class="num" style="color:var(--muted)">${i+1}</span><span class="n">${esc(t[0])}</span><div class="t"><i style="width:${t[1]/mxq*100}%;background:${/مكياج/.test(t[3])?C.gold:C.teal}"></i></div><b class="num">${fmt(t[1])} · ${fmt(t[2])}ر</b></div>`).join("")||'<div class="empty">لا توجد بيانات</div>'}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>مخزون قرب يخلص <small>حسب معدل البيع آخر 30 يوم</small></h3><div class="tw"><table><tr><th>المنتج</th><th>القسم</th><th>المتوفر</th><th>انباع 30 يوم</th><th>يكفي</th></tr>
+    ${st.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cat)}</td><td class="num">${fmt(s.qty)}</td><td class="num">${fmt(s.sold)}</td><td><span class="pill ${s.days<=3?"p-bad":s.days<=7?"p-warn":"p-info"}">${s.days} يوم</span></td></tr>`).join("")||'<tr><td colspan="5" class="empty">ما فيه منتجات ناقصة</td></tr>'}</table></div>
+    <div class="note">آخر تحديث للمخزون: ${esc((st[0]||{}).updated||"")}</div></div>`;
+}
+
+
+let EMP="all", EQ="";
+const GORDER=["عطور","بوكسات عطور","مكياج","بوكسات مكياج","بودي سبراي","معطرات","عطر صلب","بكجات"];
+function empRows(M,id){ return (D.productsAll||[]).filter(r=>r[0]===M.label&&(id==="all"?activeIds().has(r[1]):r[1]===id)); }
+function pageEmp(M){
+  const T=teamModel(M); const ids=T.map(x=>x.id);
+  if(EMP!=="all"&&!ids.includes(EMP)) EMP="all";
+  const chips=`<div class="chips-row"><button class="chipf ${EMP==="all"?"on":""}" data-emp="all">الكل (مقارنة)</button>${T.map(x=>`<button class="chipf ${EMP===x.id?"on":""}" data-emp="${x.id}">${dav(x.id,x.name,1)}${esc(x.name)}</button>`).join("")}</div>`;
+  const rows=empRows(M,EMP);
+  if(!rows.length) return chips+`<div class="card empty">ما فيه تفاصيل منتجات لهذا الشهر${M.isCur?" بعد — تتحدث مع تحديث Odoo":""}</div>`;
+  if(EMP==="all") return chips+empCompare(M,T);
+  const x=T.find(t=>t.id===EMP)||{name:EMP};
+  const byG={}; rows.forEach(r=>{ const g=byG[r[3]]=byG[r[3]]||{q:0,s:0,items:[]}; g.q+=r[4]; g.s+=r[5]; g.items.push(r); });
+  const prodQty=rows.filter(r=>r[3]!=="بكجات").reduce((a,r)=>a+r[4],0), prodSales=rows.filter(r=>r[3]!=="بكجات").reduce((a,r)=>a+r[5],0);
+  const perf=(byG["عطور"]||{items:[]}).items.slice().sort((a,b)=>b[4]-a[4]);
+  const q=EQ.trim().toLowerCase(); const perfF=perf.filter(r=>!q||r[2].toLowerCase().includes(q));
+  const mxp=Math.max(1,...perf.map(r=>r[4]));
+  const others=GORDER.filter(g=>g!=="عطور"&&g!=="بكجات"&&byG[g]);
+  const card=(l,v,sub)=>`<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`;
+  const g=k=>byG[k]||{q:0,s:0,items:[]};
+  return chips+`
+  <div class="grid g4" style="margin-top:6px">
+    ${card("إجمالي القطع",fmt(prodQty),`${fmt(prodSales)} ريال · ${fmt(x.inv)} فاتورة`)}
+    ${card("العطور",`${fmt(g("عطور").q)} <small>قطعة</small>`,`${perf.length} عطر مختلف · ${fmt(g("عطور").s)} ريال`)}
+    ${card("المكياج",`${fmt(g("مكياج").q+g("بوكسات مكياج").q)} <small>قطعة</small>`,`${fmt(g("مكياج").s+g("بوكسات مكياج").s)} ريال`)}
+    ${card("البوكسات · البكجات",`${fmt(g("بوكسات عطور").q)} · ${fmt(g("بكجات").q)}`,`بوكسات ${fmt(g("بوكسات عطور").s)} ريال`)}
+  </div>
+  <div class="grid g12" style="margin-top:14px">
+    <div class="card"><h3>المبيعات حسب القسم <small>${esc(x.name)}</small></h3>
+      <div class="tw"><table><tr><th>القسم</th><th>الكمية</th><th>المبيعات</th><th>النسبة</th></tr>
+      ${GORDER.filter(k=>byG[k]).map(k=>`<tr><td><b>${k}</b></td><td class="num">${fmt(byG[k].q)}</td><td class="num">${k==="بكجات"?"—":fmt(byG[k].s)}</td><td class="num">${k==="بكجات"?"—":pct(byG[k].s/(prodSales||1))}</td></tr>`).join("")}</table></div>
+      ${byG["بكجات"]?`<h3 style="margin-top:16px">البكجات المباعة</h3>${byG["بكجات"].items.sort((a,b)=>b[4]-a[4]).map(r=>`<div class="hb" style="grid-template-columns:1fr 50px"><span class="n">${esc(r[2])}</span><b class="num">${fmt(r[4])}</b></div>`).join("")}`:""}
+    </div>
+    <div class="card"><h3>العطور اللي باعها <small>${perf.length} عطر · ${fmt(g("عطور").q)} قطعة</small></h3>
+      <input class="esearch" id="eSearch" placeholder="ابحث عن عطر…" value="${esc(EQ)}">
+      <div class="plist">${perfF.map((r,i)=>`<div class="hb prow pidx" style="grid-template-columns:26px minmax(120px,42%) 1fr 118px"><span class="num" style="color:var(--muted)">${perf.indexOf(r)+1}</span><span class="n">${esc(r[2])}</span><div class="t"><i style="width:${r[4]/mxp*100}%"></i></div><b class="num">${fmt(r[4])} <small style="color:var(--muted);font-weight:500">· ${fmt(r[5])} ريال</small></b></div>`).join("")||'<div class="empty">ما فيه نتائج</div>'}</div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">${others.map(k=>{ const it=byG[k].items.sort((a,b)=>b[4]-a[4]); const mx=Math.max(1,...it.map(r=>r[4]));
+    return `<div class="card"><h3>${k} <small>${it.length} صنف · ${fmt(byG[k].q)} قطعة · ${fmt(byG[k].s)} ريال</small></h3>${it.map(r=>`<div class="hb prow" style="grid-template-columns:minmax(120px,50%) 1fr 118px"><span class="n">${esc(r[2])}</span><div class="t"><i style="width:${r[4]/mx*100}%;background:${/مكياج/.test(k)?C.gold:C.teal}"></i></div><b class="num">${fmt(r[4])} <small style="color:var(--muted);font-weight:500">· ${fmt(r[5])} ريال</small></b></div>`).join("")}</div>`; }).join("")}</div>`;
+}
+function empCompare(M,T){
+  const rows=empRows(M,"all"); const ids=T.map(x=>x.id);
+  const agg={}; rows.forEach(r=>{ const a=agg[r[2]]=agg[r[2]]||{n:r[2],g:r[3],q:{},t:0}; a.q[r[1]]=(a.q[r[1]]||0)+r[4]; a.t+=r[4]; });
+  const list=Object.values(agg).filter(a=>a.g!=="بكجات");
+  const q=EQ.trim().toLowerCase();
+  const top=list.sort((a,b)=>b.t-a.t).filter(a=>!q||a.n.toLowerCase().includes(q)).slice(0,q?200:40);
+  const cat={}; rows.forEach(r=>{ const c=cat[r[3]]=cat[r[3]]||{}; c[r[1]]=(c[r[1]]||0)+r[4]; });
+  const best=a=>{ let m=-1,w=null; ids.forEach(i=>{ if((a.q[i]||0)>m){m=a.q[i]||0;w=i;} }); return w; };
+  return `<div class="card" style="margin-top:6px"><h3>الأقسام لكل موظف <small>بالقطعة · ${M.label}</small></h3><div class="tw"><table><tr><th>القسم</th>${T.map(x=>`<th>${esc(shortName(x.name))}</th>`).join("")}<th>الإجمالي</th></tr>
+    ${GORDER.filter(k=>cat[k]).map(k=>{ const tot=ids.reduce((a,i)=>a+(cat[k][i]||0),0); return `<tr><td><b>${k}</b></td>${ids.map(i=>`<td class="num">${fmt(cat[k][i]||0)}</td>`).join("")}<td class="num"><b>${fmt(tot)}</b></td></tr>`; }).join("")}</table></div></div>
+  <div class="card" style="margin-top:14px"><h3>المنتجات لكل موظف <small>${q?"نتائج البحث":"أكثر 40 منتج"} · الذهبي = الأعلى بيعًا للمنتج</small></h3>
+    <input class="esearch" id="eSearch" placeholder="ابحث عن منتج…" value="${esc(EQ)}">
+    <div class="tw"><table><tr><th>#</th><th>المنتج</th><th>القسم</th>${T.map(x=>`<th>${esc(shortName(x.name))}</th>`).join("")}<th>الإجمالي</th></tr>
+    ${top.map((a,i)=>{ const b=best(a); return `<tr><td class="num" style="color:var(--muted)">${i+1}</td><td><b>${esc(a.n)}</b></td><td>${esc(a.g)}</td>${ids.map(id=>`<td class="num">${a.q[id]?`<span class="${id===b?"pill p-gold":""}">${fmt(a.q[id])}</span>`:'<span style="color:#ccc">0</span>'}</td>`).join("")}<td class="num"><b>${fmt(a.t)}</b></td></tr>`; }).join("")}</table></div></div>`;
+}
+function bindEmp(){
+  document.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>{ EMP=b.dataset.emp; EQ=""; render(); });
+  const s=$("#eSearch"); if(s) s.oninput=()=>{ EQ=s.value; clearTimeout(s._t); s._t=setTimeout(()=>{ const pos=s.selectionStart; render(); const n=$("#eSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} } },250); };
+}
+
+
+/* ---------- الملخص اليومي ---------- */
+function summaryModel(M){
+  const t=new Date(riyadhToday()+"T12:00:00Z"); t.setUTCDate(t.getUTCDate()-1);
+  const y=t.toISOString().slice(0,10), ym=y.slice(0,7), A=(D.analytics||{})[ym]||{};
+  const br=(A.daily||[]).find(r=>r[0]===y)||[y,0,0,0];
+  const names={}; (D.resultsAll||[]).forEach(r=>names[String(r.id)]=r.name);
+  const act=activeIds();
+  const emps=(D.teamDaily||[]).filter(r=>r.date===y&&act.has(String(r.emp))).map(r=>({id:r.emp,name:names[r.emp]||r.emp,sales:+r.sales||0,inv:+r.invoices||0,mk:+r.makeup||0,bn:+r.bundles||0})).sort((a,b)=>b.sales-a.sales);
+  const low=(D.stock||[]).filter(x=>x.days!=null&&x.days<7).sort((a,b)=>a.days-b.days);
+  const qb=((D.quiz||{}).board||[]).filter(x=>x.pts>0);
+  const label=`${WD[t.getUTCDay()]} ${+y.slice(8)} ${MONTHS[+y.slice(5,7)-1]}`;
+  return {y,label,sales:br[1],inv:br[2],items:br[3],emps,low,qb,M};
+}
+function summaryText(S){
+  const M=S.M, L=[];
+  L.push(`ملخص فرع المنار — ${S.label}`);
+  L.push(`• مبيعات الفرع: ${fmt(S.sales)} ريال · ${fmt(S.inv)} فاتورة${S.inv?` · متوسط الفاتورة ${fmt(S.sales/S.inv)} ريال`:""}`);
+  if(S.emps.length){ L.push("• الموظفين:"); S.emps.forEach(e=>L.push(`   - ${e.name}: ${fmt(e.sales)} ريال (${fmt(e.inv)} فاتورة${e.mk?`، مكياج ${fmt(e.mk)}`:""}${e.bn?`، بكجات ${fmt(e.bn)}`:""})`)); }
+  if(S.emps.length&&S.emps[0].sales>0) L.push(`• الأعلى مبيعًا: ${S.emps[0].name}`);
+  if(M&&M.isCur){ L.push(`• الشهر حتى الآن: ${fmt(M.sales)} من ${fmt(M.target)} ريال (${pct(M.target?M.sales/M.target:null)})`);
+    if(M.needPerDay) L.push(`• المطلوب يوميًا باقي الشهر: ${fmt(M.needPerDay)} ريال`); }
+  if(S.low.length) L.push(`• منتجات قربت تخلص: ${S.low.slice(0,5).map(x=>x.name).join("، ")}`);
+  if(S.qb.length) L.push(`• التدريب: الأعلى نقاط ${S.qb[0].name} (${fmt(S.qb[0].pts)} نقطة)`);
+  return L.join("\n");
+}
+function summaryCard(M){
+  if(!M||!M.isCur) return "";
+  const S=summaryModel(M), txt=summaryText(S); window.__sum=txt;
+  const mx=Math.max(1,...S.emps.map(e=>e.sales));
+  return `<div class="card sumcard"><h3>ملخص أمس <small>${S.label}</small></h3>
+    <div class="grid g3 sumk">
+      <div><div class="l">مبيعات الفرع</div><div class="v num">${fmt(S.sales)} <small>ريال</small></div></div>
+      <div><div class="l">الفواتير</div><div class="v num">${fmt(S.inv)}</div></div>
+      <div><div class="l">متوسط الفاتورة</div><div class="v num">${S.inv?fmt(S.sales/S.inv):"—"} <small>ريال</small></div></div>
+    </div>
+    ${S.emps.map((e,i)=>`<div class="hb prow" style="grid-template-columns:minmax(110px,30%) 1fr 150px"><span class="n">${i===0&&e.sales?"🏆 ":""}${esc(e.name)}</span><div class="t"><i style="width:${e.sales/mx*100}%"></i></div><b class="num">${fmt(e.sales)} <small style="color:var(--muted);font-weight:500">· ${fmt(e.inv)} فاتورة</small></b></div>`).join("")}
+    <details class="sumtxt"><summary>نص جاهز للإرسال</summary><pre>${esc(txt)}</pre></details>
+    <button class="copybtn" id="copySum">نسخ الملخص</button></div>`;
+}
+
+
+/* ---------- اليومي: كل موظف كم باع وش باع ---------- */
+let DSEL=null;
+const pname=n=>String(n).replace(/\/\s*each/ig,"").replace(/\s+/g," ").trim();
+function pageDay(M){
+  const T=teamModel(M), ids=T.map(x=>x.id), names={}; T.forEach(x=>names[x.id]=x.name);
+  const lastDay=M.isCur?M.elapsed:M.days;
+  const td=(D.teamDaily||[]).filter(r=>r.date.slice(0,7)===M.ym&&ids.includes(String(r.emp)));
+  const dp=(D.dailyProducts||[]).filter(r=>String(r[0]).slice(0,7)===M.ym&&ids.includes(String(r[1])));
+  const cell={}; td.forEach(r=>{ cell[r.date+"|"+r.emp]=r; });
+  const days=[]; for(let d=lastDay; d>=1; d--){ const ds=M.ym+"-"+String(d).padStart(2,"0"); const per=ids.map(id=>cell[ds+"|"+id]||{sales:0,invoices:0});
+    const tot=per.reduce((a,r)=>a+(+r.sales||0),0), inv=per.reduce((a,r)=>a+(+r.invoices||0),0); const br=(M.daily[d-1]||{}).s||0;
+    const pieces=dp.filter(r=>r[0]===ds&&r[3]!=="بكجات").reduce((a,r)=>a+r[4],0);
+    days.push({ds,d,per,tot,inv,br,pieces}); }
+  if(!DSEL||DSEL.slice(0,7)!==M.ym||!days.find(x=>x.ds===DSEL)) DSEL=(days.find(x=>x.tot>0)||days[0]||{}).ds;
+  const mtot=ids.map(id=>td.filter(r=>String(r.emp)===id).reduce((a,r)=>a+(+r.sales||0),0));
+  const minv=ids.map(id=>td.filter(r=>String(r.emp)===id).reduce((a,r)=>a+(+r.invoices||0),0));
+  const all=mtot.reduce((a,b)=>a+b,0), allInv=minv.reduce((a,b)=>a+b,0);
+  const mx=Math.max(1,...days.map(x=>x.tot));
+  const best=days.reduce((a,b)=>b.tot>(a?a.tot:-1)?b:a,null);
+  const wdn=ds=>WD[new Date(ds+"T12:00:00Z").getUTCDay()];
+  const kp=(l,v,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v num">${v}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
+  const today=days.find(x=>x.ds===riyadhToday());
+  const table=`<div class="card"><h3>المبيعات اليومية لكل موظف <small>اضغط على أي يوم لتشوف التفاصيل</small></h3>
+    <div class="tw"><table class="dtab"><tr><th>اليوم</th>${ids.map(id=>`<th>${esc(shortName(names[id]))}</th>`).join("")}<th>المجموع</th><th class="hide-m">القطع</th></tr>
+    ${days.map(x=>`<tr class="drow ${x.ds===DSEL?"sel":""} ${x.tot?"":"zero"}" data-day="${x.ds}"><td><b class="num">${x.d}</b> <small class="muted">${wdn(x.ds)}</small></td>
+      ${x.per.map((r,i)=>`<td class="num">${+r.sales?`${fmt(r.sales)}<small class="muted hide-m"> · ${fmt(r.invoices)}ف</small>`:'<span class="muted">—</span>'}</td>`).join("")}
+      <td class="num"><div class="dbar"><i style="width:${x.tot/mx*100}%"></i><b>${fmt(x.tot)}</b></div></td><td class="num hide-m">${fmt(x.pieces)}</td></tr>`).join("")}
+    <tr class="dsum"><td><b>مجموع الشهر</b></td>${mtot.map((v,i)=>`<td class="num"><b>${fmt(v)}</b><small class="muted hide-m"> · ${fmt(minv[i])}ف</small></td>`).join("")}<td class="num"><b>${fmt(all)}</b></td><td class="num hide-m"><b>${fmt(dp.filter(r=>r[3]!=="بكجات").reduce((a,r)=>a+r[4],0))}</b></td></tr>
+    </table></div><div class="muted" style="font-size:12px;margin-top:8px">ف = فواتير · المبالغ بالريال شاملة الضريبة</div></div>`;
+  return `<div class="grid g4">
+    ${kp("مجموع الشهر (الفريق)",`${fmt(all)} <small>ريال</small>`,`${fmt(allInv)} فاتورة`)}
+    ${kp("اليوم",`${fmt(today?today.tot:0)} <small>ريال</small>`,today?`${fmt(today.inv)} فاتورة · ${fmt(today.pieces)} قطعة`:"")}
+    ${kp("متوسط اليوم",`${fmt(days.filter(x=>x.ds<riyadhToday()||!M.isCur).length?all/Math.max(1,(M.isCur?lastDay:M.days)):0)} <small>ريال</small>`,"")}
+    ${kp("أفضل يوم",best&&best.tot?`${fmt(best.tot)} <small>ريال</small>`:"—",best&&best.tot?`${wdn(best.ds)} ${best.d} ${MONTHS[+M.ym.slice(5)-1]}`:"")}
+  </div><div class="grid gday" style="margin-top:14px;align-items:start">${table}${dayDetail(DSEL,ids,names,cell,dp)}</div>`;
+}
+function dayDetail(ds,ids,names,cell,dp){
+  if(!ds) return "";
+  const d=new Date(ds+"T12:00:00Z"), lab=`${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  const cards=ids.map(id=>{ const r=cell[ds+"|"+id]||{sales:0,invoices:0,makeup:0,bundles:0}; const rows=dp.filter(x=>x[0]===ds&&String(x[1])===id).sort((a,b)=>b[4]-a[4]);
+    const prod=rows.filter(x=>x[3]!=="بكجات"), bn=rows.filter(x=>x[3]==="بكجات");
+    const byG={}; prod.forEach(x=>{ byG[x[3]]=(byG[x[3]]||0)+x[4]; });
+    const pcs=prod.reduce((a,x)=>a+x[4],0);
+    return `<div class="dcard"><div class="dhead"><b>${dav(id,names[id])}${esc(names[id])}</b><span class="num">${fmt(r.sales)} <small>ريال</small></span></div>
+      <div class="muted" style="font-size:12.5px;margin:2px 0 8px"><span class="num">${fmt(r.invoices)}</span> فاتورة · <span class="num">${fmt(pcs)}</span> قطعة${+r.invoices?` · متوسط <span class="num">${fmt(r.sales/r.invoices)}</span>`:""}</div>
+      ${Object.keys(byG).length?`<div class="dchips">${GORDER.filter(g=>byG[g]).map(g=>`<span class="pill p-info">${g} <b class="num">${fmt(byG[g])}</b></span>`).join("")}${bn.length?`<span class="pill p-gold">بكجات <b class="num">${fmt(bn.reduce((a,x)=>a+x[4],0))}</b></span>`:""}</div>`:""}
+      ${prod.length?`<table class="dprod"><tr><th>المنتج</th><th>العدد</th><th>المبلغ</th></tr>${prod.map(x=>`<tr><td>${esc(pname(x[2]))}${x[3]!=="عطور"?` <small class="muted">${x[3]}</small>`:""}</td><td class="num"><b>${fmt(x[4])}</b></td><td class="num">${fmt(x[5])}</td></tr>`).join("")}</table>`:`<div class="empty" style="padding:10px">ما باع شيء هذا اليوم</div>`}
+      ${bn.length?`<div class="muted" style="font-size:12px;margin-top:6px">البكجات: ${bn.map(x=>`${esc(pname(x[2]))} ×${fmt(x[4])}`).join("، ")}</div>`:""}
+    </div>`; }).join("");
+  return `<div class="card"><h3>تفاصيل ${lab}</h3>${cards}</div>`;
+}
+function bindDay(){ document.querySelectorAll("[data-day]").forEach(r=>r.onclick=()=>{ DSEL=r.dataset.day; render(); const el=document.querySelector(".dcard"); if(el&&window.innerWidth<900) el.scrollIntoView({behavior:"smooth",block:"start"}); }); }
+
+
+function dav(id,name,sm){ const src=(D.photos||{})[String(id)]; const st=`width:${sm?22:30}px;height:${sm?22:30}px`;
+  return src?`<img class="dav" style="${st}" src="${src}" alt="">`:`<span class="dav" style="${st};font-size:${sm?11:13}px">${esc(String(name||"?").trim().charAt(0))}</span>`; }
+
+/* ---------- تشغيل ---------- */
+(function(){ const a=store.get("manar-auth"); if(a){ $("#main").innerHTML='<div class="grid g4"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'; $("#app").classList.remove("hidden"); refresh(); } else showLogin(); })();
+</script>
+</body>
+</html>
