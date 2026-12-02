@@ -115,6 +115,8 @@ tr:last-child td{border-bottom:0}
 .dchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .dprod{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.dprod th:nth-child(2),.dprod th:nth-child(3){width:52px}.dprod td:first-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}.dprod td small{display:block}.dprod th{text-align:start;color:var(--muted);font-weight:500;font-size:12px;padding:4px 6px;border-bottom:1px solid #EEF1F2}.dprod td{padding:5px 6px;border-bottom:1px solid #F4F6F6}
 @media(max-width:640px){.hide-m{display:none}.dbar{min-width:64px}.dtab td,.dtab th{padding-left:6px;padding-right:6px}}
+.dav{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--teal);color:#fff;font-weight:700;vertical-align:middle;margin-inline-end:8px;flex:none}
+.dhead b,.emp-card .nm,.chipf{display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -341,7 +343,7 @@ function pageOverview(M){
 function pageTeam(M){
   const T=teamModel(M); if(!T.length) return '<div class="card empty">لا توجد بيانات للفريق</div>';
   const st=x=>{ if(x.p==null) return '<span class="pill p-info">بدون هدف</span>'; const r=x.exp?x.p/x.exp:x.p; return r>=1?'<span class="pill p-good">على المسار</span>':r>=.8?'<span class="pill p-warn">قريب</span>':'<span class="pill p-bad">متأخر</span>'; };
-  const cards=T.map(x=>`<div class="card emp-card"><div class="top"><span class="nm">${esc(x.name)}</span>${st(x)}</div>
+  const cards=T.map(x=>`<div class="card emp-card"><div class="top"><span class="nm">${dav(x.id,x.name)}${esc(x.name)}</span>${st(x)}</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span class="num" style="font-size:22px;font-weight:700">${fmt(x.sales)} <small style="font-size:12px;color:var(--muted);font-weight:500">ريال</small></span><span class="num" style="color:var(--muted)">من ${x.target?fmt(x.target):"—"}</span></div>
     <div class="bar-track"><i style="width:${Math.min(100,(x.p||0)*100)}%"></i>${x.exp!=null&&x.target?`<b style="right:${Math.min(1,x.exp)*100}%"></b>`:""}</div>
     <div class="note">${pct(x.p)} محقق${M.isCur&&x.need!=null?` · يحتاج <b class="num">${fmt(x.need)}</b> ريال يوميًا`:""}</div>
@@ -406,7 +408,7 @@ function empRows(M,id){ return (D.productsAll||[]).filter(r=>r[0]===M.label&&(id
 function pageEmp(M){
   const T=teamModel(M); const ids=T.map(x=>x.id);
   if(EMP!=="all"&&!ids.includes(EMP)) EMP="all";
-  const chips=`<div class="chips-row"><button class="chipf ${EMP==="all"?"on":""}" data-emp="all">الكل (مقارنة)</button>${T.map(x=>`<button class="chipf ${EMP===x.id?"on":""}" data-emp="${x.id}">${esc(x.name)}</button>`).join("")}</div>`;
+  const chips=`<div class="chips-row"><button class="chipf ${EMP==="all"?"on":""}" data-emp="all">الكل (مقارنة)</button>${T.map(x=>`<button class="chipf ${EMP===x.id?"on":""}" data-emp="${x.id}">${dav(x.id,x.name,1)}${esc(x.name)}</button>`).join("")}</div>`;
   const rows=empRows(M,EMP);
   if(!rows.length) return chips+`<div class="card empty">ما فيه تفاصيل منتجات لهذا الشهر${M.isCur?" بعد — تتحدث مع تحديث Odoo":""}</div>`;
   if(EMP==="all") return chips+empCompare(M,T);
@@ -545,7 +547,7 @@ function dayDetail(ds,ids,names,cell,dp){
     const prod=rows.filter(x=>x[3]!=="بكجات"), bn=rows.filter(x=>x[3]==="بكجات");
     const byG={}; prod.forEach(x=>{ byG[x[3]]=(byG[x[3]]||0)+x[4]; });
     const pcs=prod.reduce((a,x)=>a+x[4],0);
-    return `<div class="dcard"><div class="dhead"><b>${esc(names[id])}</b><span class="num">${fmt(r.sales)} <small>ريال</small></span></div>
+    return `<div class="dcard"><div class="dhead"><b>${dav(id,names[id])}${esc(names[id])}</b><span class="num">${fmt(r.sales)} <small>ريال</small></span></div>
       <div class="muted" style="font-size:12.5px;margin:2px 0 8px"><span class="num">${fmt(r.invoices)}</span> فاتورة · <span class="num">${fmt(pcs)}</span> قطعة${+r.invoices?` · متوسط <span class="num">${fmt(r.sales/r.invoices)}</span>`:""}</div>
       ${Object.keys(byG).length?`<div class="dchips">${GORDER.filter(g=>byG[g]).map(g=>`<span class="pill p-info">${g} <b class="num">${fmt(byG[g])}</b></span>`).join("")}${bn.length?`<span class="pill p-gold">بكجات <b class="num">${fmt(bn.reduce((a,x)=>a+x[4],0))}</b></span>`:""}</div>`:""}
       ${prod.length?`<table class="dprod"><tr><th>المنتج</th><th>العدد</th><th>المبلغ</th></tr>${prod.map(x=>`<tr><td>${esc(pname(x[2]))}${x[3]!=="عطور"?` <small class="muted">${x[3]}</small>`:""}</td><td class="num"><b>${fmt(x[4])}</b></td><td class="num">${fmt(x[5])}</td></tr>`).join("")}</table>`:`<div class="empty" style="padding:10px">ما باع شيء هذا اليوم</div>`}
@@ -554,6 +556,10 @@ function dayDetail(ds,ids,names,cell,dp){
   return `<div class="card"><h3>تفاصيل ${lab}</h3>${cards}</div>`;
 }
 function bindDay(){ document.querySelectorAll("[data-day]").forEach(r=>r.onclick=()=>{ DSEL=r.dataset.day; render(); const el=document.querySelector(".dcard"); if(el&&window.innerWidth<900) el.scrollIntoView({behavior:"smooth",block:"start"}); }); }
+
+
+function dav(id,name,sm){ const src=(D.photos||{})[String(id)]; const st=`width:${sm?22:30}px;height:${sm?22:30}px`;
+  return src?`<img class="dav" style="${st}" src="${src}" alt="">`:`<span class="dav" style="${st};font-size:${sm?11:13}px">${esc(String(name||"?").trim().charAt(0))}</span>`; }
 
 /* ---------- تشغيل ---------- */
 (function(){ const a=store.get("sultana-auth"); if(a){ $("#main").innerHTML='<div class="grid g4"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'; $("#app").classList.remove("hidden"); refresh(); } else showLogin(); })();

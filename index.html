@@ -264,6 +264,17 @@ button,input{font:inherit;color:inherit}
 .sp-q{text-align:end}.sp-q b{display:block;font-size:17px;color:var(--teal-d,#0E5257)}.sp-q small{color:var(--muted);font-size:11.5px}
 .sp-bar{grid-column:1/-1;height:5px;background:#F0F3F3;border-radius:9px;overflow:hidden}.sp-bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
 .sold-bn{margin-top:10px;font-size:13px;color:var(--muted)}
+.hello{display:flex;align-items:center;gap:12px}
+.me-av{border:0;background:none;padding:0;cursor:pointer;flex:none}
+.av{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:16px;flex:none;position:relative;overflow:visible}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.av-big{width:58px;height:58px;font-size:24px;border:2.5px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.av-sm{width:24px;height:24px;font-size:11px;margin-inline-end:6px;vertical-align:middle}
+.ch-name{display:inline-flex;align-items:center}
+.av-cam{position:absolute;bottom:-3px;inset-inline-start:-3px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2B2111;display:grid;place-items:center;border:2px solid #fff}.av-cam svg{width:12px;height:12px}
+.psheet{position:fixed;inset:0;background:rgba(10,20,25,.45);z-index:200;display:flex;align-items:flex-end}
+.psheet-box{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.psheet-av{display:flex;justify-content:center;margin-bottom:6px}.psheet-av .av{width:84px;height:84px;font-size:32px}
 </style>
 </head>
 <body>
@@ -299,7 +310,8 @@ button,input{font:inherit;color:inherit}
         <button class="icon-btn" id="logoutBtn" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
       </div>
     </div>
-    <div class="hello"><small id="greet"></small><h2 id="who"></h2></div>
+    <div class="hello"><button class="me-av" id="meAv" aria-label="صورتي"></button><div><small id="greet"></small><h2 id="who"></h2></div></div>
+    <input type="file" id="photoIn" accept="image/*" hidden>
     <div class="chips" id="chips"></div>
   </header>
   <main class="content" id="view"></main>
@@ -410,6 +422,7 @@ function render(){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===TAB));
   $("#greet").textContent=greeting();
   $("#who").textContent=firstName(d.me.name);
+  $("#meAv").innerHTML=avatar(d.me.id,d.me.name,true);
   const chips=[`<span class="chip">${esc(d.me.title||"")}</span>`,`<span class="chip">${esc(d.month)}</span>`];
   if(d.demo) chips.push(`<span class="chip gold">نسخة تجريبية</span>`);
   $("#chips").innerHTML=chips.join("");
@@ -467,7 +480,7 @@ function challengeCard(d){
   const c=d.challenge; if(!c) return d.me.supervisor?`<div class="card"><h3><span class="h-ic">${ICON.star} تحدي اليوم</span><button class="link" data-go="chal">حط تحدي</button></h3><div class="muted" style="font-size:13.5px">ما فيه تحدي لليوم.</div></div>`:"";
   const T=+c.target||0; const unit=c.metric==="المبيعات"||c.metric==="المكياج"?" ريال":"";
   const rows=(c.progress||[]).slice().sort((a,b)=>b.value-a.value).map(p=>{ const done=T&&p.value>=T; const me=String(p.id)===String(d.me.id);
-    return `<div class="ch-row ${done?"done":""}"><span class="ch-name">${esc(firstName(p.name))}${me?' <span class="me">أنت</span>':""}</span>
+    return `<div class="ch-row ${done?"done":""}"><span class="ch-name">${avatar(p.id,p.name,false,"sm")}${esc(firstName(p.name))}${me?' <span class="me">أنت</span>':""}</span>
       <div class="track"><span style="width:0" data-w="${T?Math.min(100,p.value/T*100):0}%"></span></div>
       <b class="num">${fmt(p.value)}${T?` / ${fmt(T)}`:""}${done?" ⭐":""}</b></div>`; }).join("");
   return `<div class="card chal"><h3><span class="h-ic">${ICON.star} تحدي اليوم</span>${d.me.supervisor?`<button class="link" data-go="chal">تعديل</button>`:""}</h3>
@@ -533,7 +546,7 @@ function teamView(d){
     const right=TEAM_METRIC==="pct"?pctTxt(x.p):fmt(x[TEAM_METRIC]);
     const hasVal=TEAM_METRIC==="pct"?x.p!=null:(+x[TEAM_METRIC]||0)>0;
     return `<div class="rank ${i===0&&hasVal?"p1":""}">
-     <div class="pos num">${i===0&&hasVal?"🏆":i+1}</div>
+     <div class="pos num">${i===0&&hasVal?"🏆":i+1}</div>${avatar(x.id,x.name)}
      <div class="who"><b>${esc(x.name)}${me?'<span class="me">أنت</span>':""}</b>
        <div class="track"><span style="width:0" data-w="${w}%"></span></div>
        ${TEAM_METRIC==="pct"&&(showAmt||me)?`<small class="muted num">${fmt(x.sales)} / ${x.target?fmt(x.target):"—"}</small>`:""}
@@ -738,7 +751,7 @@ function trainView(d){
 }
 function board(d,z){
   const rows=(z.board||[]).map((x,i)=>{ const me=String(x.id)===String(d.me.id);
-    return `<div class="rank ${i===0&&x.pts?"p1":""}"><div class="pos num">${i===0&&x.pts?"🏆":i+1}</div>
+    return `<div class="rank ${i===0&&x.pts?"p1":""}"><div class="pos num">${i===0&&x.pts?"🏆":i+1}</div>${avatar(x.id,x.name)}
       <div class="who"><b>${esc(x.name)}${me?'<span class="me">أنت</span>':""}</b><small class="muted"><span class="num">${x.days}</span> اختبار · دقة <span class="num">${x.acc}%</span>${x.today!=null?` · اليوم <span class="num">${x.today}/10</span>`:" · ما اختبر اليوم"}</small></div>
       <div class="p num">${fmt(x.pts)}</div></div>`; }).join("");
   return `<div class="card"><h3>ترتيب التدريب <span class="muted">نقاط هذا الشهر</span></h3>${rows||'<div class="empty">ما فيه نتائج بعد</div>'}</div>`;
@@ -833,8 +846,44 @@ function bindSold(){
   const on=document.querySelector(".sold-days .on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
 
+
+/* ---------- صور الموظفين ---------- */
+const AVC=["#0E6B70","#B08A4A","#5B7C99","#8C5A6B","#4F7F5F"];
+function avatar(id,name,big,size){
+  const src=DATA&&DATA.photos&&DATA.photos[String(id)];
+  const ini=esc(String(name||"?").trim().charAt(0));
+  const col=AVC[Math.abs([...String(id)].reduce((a,c)=>a*31+c.charCodeAt(0),7))%AVC.length];
+  const cls=`av ${big?"av-big":""} ${size==="sm"?"av-sm":""}`;
+  const cam=big?`<span class="av-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>`:"";
+  return src?`<span class="${cls}"><img src="${src}" alt="">${cam}</span>`:`<span class="${cls}" style="background:${col}">${ini}${cam}</span>`;
+}
+function resizeImage(file){
+  return new Promise((res,rej)=>{ const url=URL.createObjectURL(file); const img=new Image();
+    img.onload=()=>{ const S=240, c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d");
+      const m=Math.min(img.width,img.height); x.fillStyle="#fff"; x.fillRect(0,0,S,S);
+      x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S); URL.revokeObjectURL(url);
+      let q=0.82, out=c.toDataURL("image/jpeg",q); while(out.length>45000&&q>0.4){ q-=0.1; out=c.toDataURL("image/jpeg",q); } res(out); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("bad")); }; img.src=url; });
+}
+function photoSheet(){
+  const has=DATA&&DATA.photos&&DATA.photos[String(DATA.me.id)];
+  if(!has){ $("#photoIn").click(); return; }
+  const el=document.createElement("div"); el.className="psheet";
+  el.innerHTML=`<div class="psheet-box"><div class="psheet-av">${avatar(DATA.me.id,DATA.me.name)}</div><button class="btn primary" data-p="ch">تغيير الصورة</button><button class="btn" data-p="rm" style="color:#A33A36">حذف الصورة</button><button class="btn" data-p="x">إلغاء</button></div>`;
+  document.body.appendChild(el);
+  el.onclick=async e=>{ const k=e.target.dataset.p; if(e.target===el||k==="x"){ el.remove(); return; }
+    if(k==="ch"){ el.remove(); $("#photoIn").click(); }
+    if(k==="rm"){ el.remove(); toast("جاري حذف الصورة…"); try{ await post({action:"photo",img:""}); toast("انحذفت الصورة"); }catch(err){ toast("ما قدرنا نحذفها، تأكد من الإنترنت"); } } };
+}
+function bindPhoto(){
+  $("#meAv").onclick=photoSheet;
+  $("#photoIn").onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
+    try{ toast("جاري رفع الصورة…"); const img=await resizeImage(f); await post({action:"photo",img}); if(DATA&&DATA.photos&&DATA.photos[String(DATA.me.id)]) toast("تم حفظ صورتك ✓"); }
+    catch(err){ toast("ما قدرنا نرفع الصورة، جرّب صورة ثانية"); } };
+}
+
 function bindView(){
-  bindSold();
+  bindSold(); bindPhoto();
   bindQuiz();
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ TAB="more"; SUB=b.dataset.go; store.set("sultana-tab",TAB); render(); window.scrollTo({top:0}); });
   document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ SUB=null; render(); });
