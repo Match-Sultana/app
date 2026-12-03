@@ -293,6 +293,15 @@ button,input{font:inherit;color:inherit}
 .bdg.off .bi{filter:grayscale(1);opacity:.4}
 .bdg .cnt{position:absolute;top:8px;left:8px;background:var(--teal);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
 .bdg .pg{display:inline-block;margin-top:6px;font-size:11.5px;background:var(--teal-l);color:var(--teal-d);border-radius:99px;padding:1px 8px;font-weight:600}
+.visit{display:flex;align-items:center;gap:14px}
+.visit .vbtn{flex:none;width:118px;height:118px;border-radius:30px;border:0;background:linear-gradient(160deg,#0E8290,var(--teal-d));color:#fff;font:inherit;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 20px rgba(11,110,121,.28);cursor:pointer;transition:transform .08s}
+.visit .vbtn:active{transform:scale(.94)}
+.visit .vbtn b{font-size:36px;line-height:1}
+.visit .vinfo{flex:1;min-width:0}
+.visit .vrow{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0;border-top:1px dashed var(--line)}
+.visit .vrow:first-child{border-top:0}
+.visit .vconv{font-size:24px;font-weight:700;color:var(--teal-d)}
+.vundo{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;padding:4px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -539,6 +548,34 @@ function badgesView(d){
   <div class="foot">السلسلة = أيام دوام ورا بعض حققت فيها هدف اليوم (يوم إجازتك ما يقطعها)</div>`;
 }
 
+
+/* ---------- عدّاد العملاء (التحويل) ---------- */
+let VIS=null;
+function visitCard(d){
+  const n=VIS!=null?VIS:((d.visits&&d.visits.today)||0); const tr=todayRow(d); const inv=tr?(+tr.invoices||0):0;
+  const conv=n?Math.min(100,Math.round(inv/n*100)):null;
+  return `<div class="card"><h3>👥 عدّاد العملاء <span class="muted">اضغط مع كل عميل يدخل ويخدمه</span></h3>
+  <div class="visit"><button class="vbtn" id="visBtn"><b class="num" id="visN">${n}</b>عميل دخل +</button>
+  <div class="vinfo"><div class="vrow"><span>دخلوا عندك اليوم</span><b class="num" id="visN2">${n}</b></div>
+  <div class="vrow"><span>اشتروا (فواتيرك)</span><b class="num">${inv}</b></div>
+  <div class="vrow"><span>نسبة التحويل</span><span class="vconv num" id="visC">${conv==null?"—":conv+"%"}</span></div>
+  <button class="vundo" id="visUndo">تراجع عن آخر ضغطة</button></div></div>
+  <div class="muted" style="font-size:11.5px;margin-top:6px">الفواتير تتحدث من Odoo كل ساعتين، والعداد فوري</div></div>`;
+}
+async function sendVisit(delta){
+  const a=store.get("sultana-auth"); if(!a||!API_URL) return;
+  try{ const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"visit",delta,id:a.id,pin:a.pin})}); const j=await r.json();
+    if(j&&j.ok&&typeof j.today==="number"){ VIS=j.today; if(DATA&&DATA.visits) DATA.visits.today=j.today; paintVisit(); } }catch(e){ toast("ما وصلت الضغطة، تأكد من النت"); }
+}
+function paintVisit(){
+  const n=VIS||0; const tr=DATA?todayRow(DATA):null; const inv=tr?(+tr.invoices||0):0;
+  const a=$("#visN"), b=$("#visN2"), c=$("#visC"); if(a) a.textContent=n; if(b) b.textContent=n; if(c) c.textContent=n?Math.min(100,Math.round(inv/n*100))+"%":"—";
+}
+function bindVisit(){
+  const b=$("#visBtn"); if(b) b.onclick=()=>{ VIS=(VIS!=null?VIS:((DATA&&DATA.visits&&DATA.visits.today)||0))+1; paintVisit(); try{navigator.vibrate&&navigator.vibrate(15)}catch(e){} sendVisit(1); };
+  const u=$("#visUndo"); if(u) u.onclick=()=>{ const cur=VIS!=null?VIS:((DATA&&DATA.visits&&DATA.visits.today)||0); if(cur<=0) return; VIS=cur-1; paintVisit(); sendVisit(-1); };
+}
+
 function homeView(d){
   const m=d.mine||{}; const T=Number(m.target)||0, S=Number(m.sales)||0;
   const p=T?S/T:null, rem=T?Math.max(0,T-S):null;
@@ -566,6 +603,7 @@ function homeView(d){
     </div>
   </div>
   ${goalCard(d)}
+  ${visitCard(d)}
   ${challengeCard(d)}
   ${badgesHomeCard(d)}
   ${pushCard()}
@@ -1001,6 +1039,7 @@ function openFromLink(u){
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.type==="open"){ openFromLink(e.data.url); refresh&&refresh(false); } });
 
 function bindView(){
+  bindVisit();
   bindPush();
   bindSold(); bindPhoto();
   bindQuiz();
