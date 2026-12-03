@@ -142,7 +142,7 @@ select.chipf{appearance:auto;padding:6px 10px}
     <span class="upd" id="upd"></span>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="day">اليومي</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button><button data-p="fc">التوقعات</button><button data-p="br">مقارنة الفروع</button><button data-p="stk">المخزون</button><button data-p="ret">المرتجعات والخصومات</button>
+    <button data-p="ov" class="on">نظرة عامة</button><button data-p="team">الفريق</button><button data-p="time">الأوقات والأيام</button><button data-p="day">اليومي</button><button data-p="emp">مبيعات كل موظف</button><button data-p="prod">المنتجات والأقسام</button><button data-p="fc">التوقعات</button><button data-p="br">مقارنة الفروع</button><button data-p="stk">المخزون</button><button data-p="ret">المرتجعات والخصومات</button><button data-p="conv">التحويل</button>
   </nav>
 </header>
 <main id="main"></main>
@@ -281,7 +281,7 @@ const delta=(a,b)=>{ if(a==null||b==null||!b) return ""; const d=(a-b)/b; return
 /* ---------- الصفحات ---------- */
 function render(){
   const M=model(MONTH); if(!M){ $("#main").innerHTML='<div class="card empty">لا توجد بيانات لهذا الشهر</div>'; return; }
-  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):PAGE==="day"?pageDay(M):PAGE==="fc"?pageForecast(M):PAGE==="br"?pageBranches(M):PAGE==="stk"?pageStock(M):PAGE==="ret"?pageReturns(M):pageProducts(M);
+  $("#main").innerHTML = PAGE==="ov"?pageOverview(M):PAGE==="team"?pageTeam(M):PAGE==="time"?pageTime(M):PAGE==="emp"?pageEmp(M):PAGE==="day"?pageDay(M):PAGE==="fc"?pageForecast(M):PAGE==="br"?pageBranches(M):PAGE==="stk"?pageStock(M):PAGE==="ret"?pageReturns(M):PAGE==="conv"?pageConv(M):pageProducts(M);
   bindEmp(); bindDay(); bindBranches(); bindStock();
   const cb=$("#copySum"); if(cb) cb.onclick=async()=>{ try{ await navigator.clipboard.writeText(window.__sum||""); cb.textContent="تم النسخ ✓"; setTimeout(()=>cb.textContent="نسخ الملخص",1800); }catch(e){ const d=document.querySelector(".sumtxt"); if(d) d.open=true; } };
 }
@@ -722,6 +722,46 @@ function pageForecast(M){
     <div class="tw"><table><tr><th>الموظف</th><th>المبيع الحين</th><th>الهدف</th><th>معدله باليوم</th><th>أيام دوام باقية</th><th>المتوقع</th><th>% من الهدف</th><th>يحتاج يوميًا</th><th>الحالة</th></tr>
     ${emps.map(x=>`<tr><td><b>${dav(x.id,x.name,1)}${esc(x.name)}</b><br><small class="muted">إجازته: ${esc(x.offN)}</small></td><td class="num">${fmt(x.sales)}</td><td class="num">${x.target?fmt(x.target):"—"}</td><td class="num">${fmt(x.per)}</td><td class="num">${x.rem}</td><td class="num"><b>${fmt(x.f)}</b></td><td class="num">${x.target?pct(x.f/x.target):"—"}</td><td class="num">${x.needD!=null?fmt(x.needD):"—"}</td><td>${x.target?st(x.f/x.target):"—"}</td></tr>`).join("")}</table></div>
     <div class="note">"يحتاج يوميًا" = (الهدف − مبيعه قبل اليوم) ÷ أيام دوامه الباقية مع اليوم. نفس الرقم يشوفه الموظف في التطبيق كـ "هدف اليوم".</div></div>`;
+}
+
+
+/* ---- التحويل (عدّاد العملاء) ---- */
+function pageConv(M){
+  const V=D.visits||{}; const byDay=(V.byDay||[]).filter(r=>r[0].slice(0,7)===M.ym&&!HIDDEN.has(String(r[1])));
+  if(!byDay.length) return `<div class="card empty">ما فيه زيارات مسجلة لهذا الشهر بعد.<br><br>الموظفين يضغطون زر <b>"عميل دخل +"</b> في تطبيق الجوال مع كل عميل يدخل، وهنا تطلع نسبة التحويل لكل موظف ولكل يوم وساعة.</div>`;
+  const T=teamModel(M); const names={}; T.forEach(x=>names[x.id]=x.name); (D.resultsAll||[]).forEach(r=>names[r.id]=names[r.id]||r.name);
+  const inv={}; (D.teamDaily||[]).forEach(r=>{ inv[r.date+"|"+String(r.emp)]=+r.invoices||0; });
+  const emp={}, day={};
+  byDay.forEach(([d,e,n])=>{ const i=inv[d+"|"+e]||0; const x=emp[e]=emp[e]||{v:0,i:0,days:0}; x.v+=n; x.i+=Math.min(i,n||i); x.days++; const y=day[d]=day[d]||{v:0,i:0}; y.v+=n; y.i+=Math.min(i,n||i); });
+  const tv=Object.values(emp).reduce((a,x)=>a+x.v,0), ti=Object.values(emp).reduce((a,x)=>a+x.i,0);
+  const cr=(i,v)=>v?i/v:null; const pill=c=>c==null?"—":`<span class="pill ${c>=.6?"p-good":c>=.4?"p-warn":"p-bad"}">${pct(c)}</span>`;
+  const rows=Object.entries(emp).map(([e,x])=>({e,name:names[e]||e,...x,c:cr(x.i,x.v)})).sort((a,b)=>(b.c||0)-(a.c||0));
+  const days=Object.entries(day).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,21);
+  const vh=(V.byHour||{})[M.ym]||Array(24).fill(0); const ih=(M.A.hour||[]).map(h=>h[1]);
+  const hours=[...Array(24).keys()].filter(h=>vh[h]>0);
+  const best=rows[0], worst=rows[rows.length-1];
+  return `<div class="grid g4">
+    ${kpi("نسبة التحويل",tv?pct(ti/tv):"—",`${fmt(ti)} فاتورة من ${fmt(tv)} عميل دخل`)}
+    ${kpi("عملاء دخلوا",fmt(tv),`${Object.keys(day).length} يوم مسجل`)}
+    ${kpi("الأعلى تحويل",best?esc(best.name):"—",best?pct(best.c):"")}
+    ${kpi("يحتاج متابعة",rows.length>1&&worst?esc(worst.name):"—",rows.length>1&&worst?pct(worst.c):"")}
+  </div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>التحويل لكل موظف <small>${M.label} · فقط الأيام اللي سجّل فيها</small></h3><div class="tw"><table><tr><th>الموظف</th><th>دخلوا</th><th>اشتروا</th><th>التحويل</th><th>أيام التسجيل</th></tr>
+      ${rows.map(r=>`<tr><td><b>${dav(r.e,r.name,1)}${esc(r.name)}</b></td><td class="num">${fmt(r.v)}</td><td class="num">${fmt(r.i)}</td><td>${pill(r.c)}</td><td class="num">${r.days}</td></tr>`).join("")}</table></div>
+      <div class="note">التحويل = فواتير الموظف ÷ العملاء اللي سجلهم في نفس اليوم. لو موظف نسي يضغط، تطلع نسبته عالية بشكل غير حقيقي — تابع "أيام التسجيل".</div></div>
+    <div class="card"><h3>ملاحظات</h3><div class="insights">
+      ${rows.filter(r=>r.v>=10&&r.c!=null&&r.c<.4).map(r=>`<div class="ins warn"><i>🎯</i><div><b>${esc(r.name)}</b> يحوّل ${pct(r.c)} بس — يحتاج تدريب على الإقفال والسكربت.</div></div>`).join("")}
+      ${rows.filter(r=>r.c!=null&&r.c>.95&&r.v>=5).map(r=>`<div class="ins info"><i>🤔</i><div><b>${esc(r.name)}</b> تحويله ${pct(r.c)} — غالبًا ما يضغط إلا للي يشترون. ذكّره يسجل كل عميل يدخل.</div></div>`).join("")}
+      <div class="ins good"><i>💡</i><div>نسبة التحويل الطبيعية في محلات العطور بين 40% و60%. فوق 60% ممتاز.</div></div></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>آخر الأيام</h3><div class="tw"><table><tr><th>اليوم</th><th>دخلوا</th><th>اشتروا</th><th>التحويل</th></tr>
+      ${days.map(([d,x])=>`<tr><td class="num">${d.slice(8)}/${d.slice(5,7)} <small class="muted">${WD[new Date(d+"T12:00:00Z").getUTCDay()]}</small></td><td class="num">${fmt(x.v)}</td><td class="num">${fmt(x.i)}</td><td>${pill(cr(x.i,x.v))}</td></tr>`).join("")}</table></div></div>
+    <div class="card"><h3>العملاء حسب الساعة <small>${M.label}</small></h3>
+      ${hours.length?hours.map(h=>`<div class="hb" style="grid-template-columns:70px 1fr 90px"><span>${hourLbl(h)}</span><div class="t"><i style="width:${vh[h]/Math.max(...vh)*100}%"></i></div><b class="num">${fmt(vh[h])} <small class="muted">/ ${fmt(ih[h]||0)} فاتورة</small></b></div>`).join(""):'<div class="empty">—</div>'}
+      <div class="note">الساعات اللي يدخل فيها ناس كثير وفواتيرها قليلة = فرصة ضايعة. حط فيها أقوى بائع.</div></div>
+  </div>`;
 }
 
 /* ---------- تشغيل ---------- */
