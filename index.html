@@ -324,7 +324,7 @@ body{font-family:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;font-s
 .psheet-box{border-radius:28px 28px 0 0}
 .bt-wrap{text-align:center;padding:2px 0 16px}
 .bt-btn{display:block;width:100%;max-width:342px;margin:0 auto;border:0;background:none;padding:0;cursor:pointer;border-radius:24px}
-.bt-pic{display:block;position:relative;width:142px;aspect-ratio:194/432;margin:0 auto}
+.bt-pic{display:block;position:relative;width:158px;aspect-ratio:194/432;margin:0 auto}
 .bt-pic::before{content:"";position:absolute;width:310px;height:310px;left:50%;top:22%;transform:translateX(-50%);background:radial-gradient(circle,var(--glow),transparent 68%)}
 .bt-pic img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bt-pick{display:flex;justify-content:center;gap:2px;margin-top:6px}
@@ -359,8 +359,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #C98A9C;outline-offse
 .hp{margin-inline-start:auto;text-align:left;line-height:1.25}
 .hp b{display:block;font-size:25px;font-weight:600;color:var(--gold)}
 .hp small{color:var(--muted);font-size:13px}
-.addv{width:100%;height:56px;border:0;border-radius:20px;background:var(--gold);color:#2A1206;font-size:17px;font-weight:600;cursor:pointer;margin-bottom:14px}
-.addv:active{transform:scale(.98)}
 .bt-wrap{position:relative;overflow:clip}
 /* رف الفريق */
 .shelf{margin:4px 0 14px}
@@ -1215,19 +1213,17 @@ const CNT="\n.cnt-go{display:flex;align-items:center;justify-content:space-betwe
       <div class="bt-pick" role="group" aria-label="اختر عطرك">${PERF.map(x=>`<button data-perf="${x[0]}" aria-label="${x[1]}" aria-pressed="${x[0]===pf}" class="${x[0]===pf?"on":""}"><i style="background:${x[2]}"></i></button>`).join("")}</div>
       <div class="bt-l">${l}</div><div class="bt-n"><span class="num">${fmt(n)}</span> <small>ريال</small></div><div class="bt-s">${s}</div></div>`;
   }
-  const visits=d=>VIS!=null?VIS:((d.visits&&d.visits.today)||0);
   homeView=function(d){
     const m=d.mine||{}, S=+m.sales||0, avg=m.invoices?S/m.invoices:null, tr=todayRow(d), b=d.branch||{}, low=(d.stock||[]).filter(x=>x.days!=null&&x.days<7).length;
     const team=(d.team||[]).map(x=>({...x,v:+x.target>0?x.sales/x.target:0})).sort((a,c)=>c.v-a.v), rk=team.findIndex(x=>String(x.id)===String(d.me.id))+1;
-    return bottle(d)+`<button class="addv" id="addV">+ دخل عميل</button><div class="quick"><button id="qVis"><b class="num" data-live id="qVisN">${visits(d)}</b>عملاء اليوم</button>
+    return bottle(d)+`<div class="quick"><button data-go="sold"><b class="num">${tr?fmt(tr.sales):"0"}</b>مبيعات اليوم</button>
       <button data-go="count"><b class="num">${low}</b>قربت تخلص</button>
       <button data-go="branch"><b class="num">${+b.target?pctTxt(b.sales/b.target):"—"}</b>هدف الفرع</button></div>
-    ${annCard(d,2)}<div id="visBox">${visitCard(d)}</div>${challengeCard(d)}${badgesHomeCard(d)}${pushCard()}${soldHomeCard(d)}${quizHomeCard(d)}
-    <div class="grid">${tile("today","مبيعات اليوم",tr?fmt(tr.sales):"0")}${tile("inv","الفواتير",fmt(m.invoices))}${tile("avg","متوسط الفاتورة",avg?fmt(avg):"—")}${tile("gift","البكجات",fmt(m.bundles))}${tile("mk","المكياج",fmt(m.makeup))}${tile("day","ترتيبك",rk||"—",rk?`من ${team.length}`:"")}</div>
+    ${annCard(d,2)}${challengeCard(d)}${badgesHomeCard(d)}${pushCard()}${soldHomeCard(d)}${quizHomeCard(d)}
+    <div class="grid">${tile("today","مبيعات الشهر",fmt(S))}${tile("inv","الفواتير",fmt(m.invoices))}${tile("avg","متوسط الفاتورة",avg?fmt(avg):"—")}${tile("gift","البكجات",fmt(m.bundles))}${tile("mk","المكياج",fmt(m.makeup))}${tile("day","ترتيبك",rk||"—",rk?`من ${team.length}`:"")}</div>
     <div class="card"><h3>آخر ${(d.daily||[]).length} أيام <span class="muted">بالريال</span></h3>${bars(d.daily||[])}</div>
     <div class="foot">آخر تحديث: ${esc(d.updated||"")}</div>`;
   };
-  const _pv=paintVisit; paintVisit=function(){ _pv(); const q=$("#qVisN"); if(q) q.textContent=VIS||0; };
 
   /* --- رف الفريق --- */
   const _team=teamView;
@@ -1294,11 +1290,9 @@ const CNT="\n.cnt-go{display:flex;align-items:center;justify-content:space-betwe
   };
   document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ const k=t.dataset.tab; if(k==="home"||k==="team"){ TAB=k; SUB=null; } else { TAB="more"; SUB=k==="more"?null:k; } store.set("sultana-tab",TAB); render(); window.scrollTo({top:0}); });
   document.addEventListener("input",e=>{ if(e.target.id==="sQ"){ sQ=e.target.value; $("#sList").innerHTML=stockList(DATA); } });
-  document.addEventListener("click",e=>{ const t=e.target.closest("[data-ocat],[data-oopen],[data-sall],[data-wd],[data-perf],#btBtn,#qVis,#addV"); if(!t) return;
+  document.addEventListener("click",e=>{ const t=e.target.closest("[data-ocat],[data-oopen],[data-sall],[data-wd],[data-perf],#btBtn"); if(!t) return;
     if(t.id==="btBtn") return play();
     if(t.dataset.perf){ pf=t.dataset.perf; store.set("sultana-perfume",pf); render(); return play(); }
-    if(t.id==="addV"){ const v=$("#visBtn"); if(v) v.click(); return; }
-    if(t.id==="qVis") return $("#visBox").scrollIntoView({behavior:still()?"auto":"smooth",block:"center"});
     if(t.dataset.ocat) { oCat=t.dataset.ocat; oOpen=""; } else if(t.dataset.oopen) oOpen=oOpen===t.dataset.oopen?"":t.dataset.oopen; else if(t.dataset.sall){ sAll=t.dataset.sall==="1"; sQ=""; } else wd=+t.dataset.wd;
     render(); });
   if(DATA) render();
