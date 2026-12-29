@@ -601,9 +601,9 @@ function dav(id,name,sm){ const src=(D.photos||{})[String(id)]; const st=`width:
 
 /* ================= إضافات ديسمبر: الزحمة، الفروع، المخزون، المرتجعات، التوقعات ================= */
 const WD_SAT=[6,0,1,2,3,4,5]; // ترتيب الأسبوع من السبت
-const BR_ME="HASULTANA", BR_AR={HASULTANA:"سلطانة",HAMANRMAD:"المنار",HAALITMED:"العالية مول",HARASHMAD:"الراشد مول",MADNOOR:"النور مول"};
-/* فروع المدينة المنورة — عدّل القائمة هنا لو تغيرت الفروع */
-const BR_MED=["HASULTANA","HAMANRMAD","HAALITMED","HARASHMAD","HAMAYASMAD","MADNOOR"];
+const BR_ME="HASULTANA", BR_AR={HASULTANA:"سلطانة",HAMANRMAD:"المنار",HAALITMED:"العالية مول",HARASHMAD:"الراشد مول",MADNOOR:"النور مول",HADARALEMN:"دار الإيمان",HASOUQEBQ:"سوق عبق",HADLHTBHHT:"دلة طيبة",HAMAYASMAD:"مياس",HAJWALK:"الجي ووك",YANBUMALL:"ينبع مول",HADANAYAN:"الدانة مول ينبع",HATABUKPR:"تبوك"};
+/* فروع المنطقة (المدينة وينبع وتبوك) — عدّل القائمة هنا لو تغيرت الفروع */
+const BR_MED=["HASULTANA","HAMANRMAD","HAALITMED","HARASHMAD","MADNOOR","HADARALEMN","HASOUQEBQ","HADLHTBHHT","HAMAYASMAD","HAJWALK","YANBUMALL","HADANAYAN","HATABUKPR"];
 const brName=n=>BR_AR[n]?`${BR_AR[n]} <small class="muted">${esc(n)}</small>`:esc(n);
 function empNames(){ const o={}; (D.resultsAll||[]).forEach(r=>o[String(r.id)]=r.name); return o; }
 
@@ -646,11 +646,11 @@ function pageBranches(M){
   const pmM=pm.filter(r=>BR_MED.includes(r[1])); const prM=pmM.findIndex(r=>r[1]===BR_ME)+1;
   const upM=meM.rm>1?med2[meM.rm-2]:null; const totM=med2.reduce((a,b)=>a+b.s,0);
   const rowM=x=>`<tr class="${x.n===BR_ME?"sel-row":""}"><td class="num"><b>${x.rm===1?"🥇":x.rm===2?"🥈":x.rm===3?"🥉":x.rm}</b></td><td>${brName(x.n)}</td><td class="num"><div class="dbar"><i style="width:${x.s/mxM*100}%"></i><b>${fmt(x.s)}</b></div></td><td class="num">${fmt(x.i)}</td><td class="num">${fmt(x.avg)}</td><td class="num">${totM?Math.round(x.s/totM*1000)/10:0}%</td><td class="num">${x.r}</td></tr>`;
-  const medCard=NM?`<div class="card" style="margin-bottom:14px"><h3>🕌 فروع المدينة المنورة <small>${M.label} · ${NM} فروع</small></h3>
+  const medCard=NM?`<div class="card" style="margin-bottom:14px"><h3>🕌 فروع المنطقة <small>المدينة وينبع وتبوك · ${M.label} · ${NM} فرع</small></h3>
     <div class="grid g4" style="margin-bottom:12px">
-      ${kpi("ترتيب سلطانة في المدينة",meM.rm?`${meM.rm} <small>من ${NM}</small>`:"—",prM?`${prM>meM.rm?`<span class="up">▲ ${prM-meM.rm}</span>`:prM<meM.rm?`<span class="dn">▼ ${meM.rm-prM}</span>`:"نفس"} عن ${M.prev.label} (كان ${prM})`:"")}
-      ${kpi("مبيعات فروع المدينة",`${fmt(totM)} <small>ريال</small>`,meM.s?`حصة سلطانة ${Math.round(meM.s/totM*1000)/10}%`:"")}
-      ${kpi("عشان تطلع مركز في المدينة",upM?`${fmt(upM.s-meM.s+1)} <small>ريال</small>`:"🥇",upM?`تتجاوز ${esc(BR_AR[upM.n]||upM.n)}`:"سلطانة الأولى في المدينة")}
+      ${kpi("ترتيب سلطانة في المنطقة",meM.rm?`${meM.rm} <small>من ${NM}</small>`:"—",prM?`${prM>meM.rm?`<span class="up">▲ ${prM-meM.rm}</span>`:prM<meM.rm?`<span class="dn">▼ ${meM.rm-prM}</span>`:"نفس"} عن ${M.prev.label} (كان ${prM})`:"")}
+      ${kpi("مبيعات فروع المنطقة",`${fmt(totM)} <small>ريال</small>`,meM.s?`حصة سلطانة ${Math.round(meM.s/totM*1000)/10}%`:"")}
+      ${kpi("عشان تطلع مركز في المنطقة",upM?`${fmt(upM.s-meM.s+1)} <small>ريال</small>`:"🥇",upM?`تتجاوز ${esc(BR_AR[upM.n]||upM.n)}`:"سلطانة الأولى في المنطقة")}
       ${kpi("الفرق عن اللي وراك",meM.rm&&meM.rm<NM?`${fmt(meM.s-med2[meM.rm].s)} <small>ريال</small>`:"—",meM.rm&&meM.rm<NM?`قدام ${esc(BR_AR[med2[meM.rm].n]||med2[meM.rm].n)}`:"")}
     </div>
     <div class="tw"><table><tr><th>#</th><th>الفرع</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>الحصة</th><th>ترتيب المملكة</th></tr>${med2.map(rowM).join("")}</table></div></div>`:"";
