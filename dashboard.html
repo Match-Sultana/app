@@ -601,7 +601,9 @@ function dav(id,name,sm){ const src=(D.photos||{})[String(id)]; const st=`width:
 
 /* ================= إضافات ديسمبر: الزحمة، الفروع، المخزون، المرتجعات، التوقعات ================= */
 const WD_SAT=[6,0,1,2,3,4,5]; // ترتيب الأسبوع من السبت
-const BR_ME="HASULTANA", BR_AR={HASULTANA:"سلطانة",HAMANRMAD:"المنار",HAALITMED:"العالية مول"};
+const BR_ME="HASULTANA", BR_AR={HASULTANA:"سلطانة",HAMANRMAD:"المنار",HAALITMED:"العالية مول",HARASHMAD:"الراشد مول",MADNOOR:"النور مول"};
+/* فروع المدينة المنورة — عدّل القائمة هنا لو تغيرت الفروع */
+const BR_MED=["HASULTANA","HAMANRMAD","HAALITMED","HARASHMAD","HAMAYASMAD","MADNOOR"];
 const brName=n=>BR_AR[n]?`${BR_AR[n]} <small class="muted">${esc(n)}</small>`:esc(n);
 function empNames(){ const o={}; (D.resultsAll||[]).forEach(r=>o[String(r.id)]=r.name); return o; }
 
@@ -638,7 +640,21 @@ function pageBranches(M){
   const nextUp=me.r>1?all[me.r-2]:null;
   const row=x=>`<tr class="${x.n===BR_ME?"sel-row":""}"><td class="num">${x.r}</td><td>${brName(x.n)}</td><td class="num"><div class="dbar"><i style="width:${x.s/mx*100}%"></i><b>${fmt(x.s)}</b></div></td><td class="num">${fmt(x.i)}</td><td class="num">${fmt(x.avg)}</td><td class="num">${x.ra}</td></tr>`;
   const q=BR_Q.trim().toLowerCase(); const list=q?all.filter(x=>x.n.toLowerCase().includes(q)||(BR_AR[x.n]||"").includes(q)):all;
-  return `<div class="grid g4">
+  /* فروع المدينة */
+  const med2=all.filter(x=>BR_MED.includes(x.n)); med2.forEach((x,k)=>x.rm=k+1);
+  const meM=med2.find(x=>x.n===BR_ME)||{}; const mxM=med2.length?med2[0].s:1; const NM=med2.length;
+  const pmM=pm.filter(r=>BR_MED.includes(r[1])); const prM=pmM.findIndex(r=>r[1]===BR_ME)+1;
+  const upM=meM.rm>1?med2[meM.rm-2]:null; const totM=med2.reduce((a,b)=>a+b.s,0);
+  const rowM=x=>`<tr class="${x.n===BR_ME?"sel-row":""}"><td class="num"><b>${x.rm===1?"🥇":x.rm===2?"🥈":x.rm===3?"🥉":x.rm}</b></td><td>${brName(x.n)}</td><td class="num"><div class="dbar"><i style="width:${x.s/mxM*100}%"></i><b>${fmt(x.s)}</b></div></td><td class="num">${fmt(x.i)}</td><td class="num">${fmt(x.avg)}</td><td class="num">${totM?Math.round(x.s/totM*1000)/10:0}%</td><td class="num">${x.r}</td></tr>`;
+  const medCard=NM?`<div class="card" style="margin-bottom:14px"><h3>🕌 فروع المدينة المنورة <small>${M.label} · ${NM} فروع</small></h3>
+    <div class="grid g4" style="margin-bottom:12px">
+      ${kpi("ترتيب سلطانة في المدينة",meM.rm?`${meM.rm} <small>من ${NM}</small>`:"—",prM?`${prM>meM.rm?`<span class="up">▲ ${prM-meM.rm}</span>`:prM<meM.rm?`<span class="dn">▼ ${meM.rm-prM}</span>`:"نفس"} عن ${M.prev.label} (كان ${prM})`:"")}
+      ${kpi("مبيعات فروع المدينة",`${fmt(totM)} <small>ريال</small>`,meM.s?`حصة سلطانة ${Math.round(meM.s/totM*1000)/10}%`:"")}
+      ${kpi("عشان تطلع مركز في المدينة",upM?`${fmt(upM.s-meM.s+1)} <small>ريال</small>`:"🥇",upM?`تتجاوز ${esc(BR_AR[upM.n]||upM.n)}`:"سلطانة الأولى في المدينة")}
+      ${kpi("الفرق عن اللي وراك",meM.rm&&meM.rm<NM?`${fmt(meM.s-med2[meM.rm].s)} <small>ريال</small>`:"—",meM.rm&&meM.rm<NM?`قدام ${esc(BR_AR[med2[meM.rm].n]||med2[meM.rm].n)}`:"")}
+    </div>
+    <div class="tw"><table><tr><th>#</th><th>الفرع</th><th>المبيعات</th><th>الفواتير</th><th>متوسط الفاتورة</th><th>الحصة</th><th>ترتيب المملكة</th></tr>${med2.map(rowM).join("")}</table></div></div>`:"";
+  return `${medCard}<div class="grid g4">
     ${kpi("ترتيب سلطانة",me.r?`${me.r} <small>من ${N}</small>`:"—",pr?`${pr>me.r?`<span class="up">▲ ${pr-me.r}</span>`:pr<me.r?`<span class="dn">▼ ${me.r-pr}</span>`:"نفس"} عن ${M.prev.label} (كان ${pr})`:"")}
     ${kpi("أفضل من",pctile!=null?`${pctile}% <small>من الفروع</small>`:"—",me.r?(me.r<=N/2?"فوق النص":"تحت النص"):"")}
     ${kpi("متوسط الفاتورة",`${fmt(me.avg)} <small>ريال</small>`,`ترتيبه ${me.ra||"—"} · المتوسط العام ${fmt(all.reduce((a,b)=>a+b.s,0)/Math.max(1,all.reduce((a,b)=>a+b.i,0)))}`)}
