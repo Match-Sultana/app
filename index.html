@@ -1235,6 +1235,43 @@ const CNT="\n.cnt-go{display:flex;align-items:center;justify-content:space-betwe
       <div class="sh-n">${o.map(a=>`<div class="${a.me?"me-b":""}"><b class="num">${pctTxt(a.x.sales/a.x.target)}</b><span>${a.me?"أنت":esc(firstName(a.x.name))}</span></div>`).join("")}</div></div>`+_team(d);
   };
 
+  /* --- فروع المنطقة (المدينة وينبع وتبوك): المبيعات من Odoo، والأهداف من شرائح العمولة — عدّل REG_T كل شهر --- */
+  const REG_AR={HASULTANA:"سلطانة",HAMANRMAD:"المنار",HAALITMED:"العالية مول",HARASHMAD:"الراشد مول",MADNOOR:"النور مول",HADARALEMN:"دار الإيمان",HASOUQEBQ:"سوق عبق",HADLHTBHHT:"دلة طيبة",HAMAYASMAD:"مياس",HAJWALK:"جي ووك",YANBUMALL:"ينبع مول",HADANAYAN:"الدانة مول",HATABUKPR:"تبوك بارك",MILAGROPLZ2:"تبوك ميلاغرو بلازا",HATHEGATE:"ذا قيت ستيشن"};
+  const REG_CITY={YANBUMALL:"ينبع",HADANAYAN:"ينبع",HATABUKPR:"تبوك",MILAGROPLZ2:"تبوك",HATHEGATE:"تبوك"};
+  const REG_T={"2026-12":{HASULTANA:146305,HAMANRMAD:90789,HAALITMED:135600,HARASHMAD:173000,MADNOOR:194300,HADARALEMN:373200,HASOUQEBQ:222200,HADLHTBHHT:341900,HAMAYASMAD:175600,HAJWALK:205300,YANBUMALL:140400,HADANAYAN:125200,HATABUKPR:186800,MILAGROPLZ2:200800,HATHEGATE:49450}};
+  let REG_SORT="pct";
+  const regData=d=>{ const rows=(d.branchesAll||[]).filter(r=>r&&REG_AR[r[1]]); if(!rows.length) return null;
+    const ym=rows.map(r=>String(r[0]).replace(/^'/,"")).sort().pop(), T=REG_T[ym]||{};
+    const L=rows.filter(r=>String(r[0]).replace(/^'/,"")===ym).map(r=>({c:r[1],n:REG_AR[r[1]],s:+r[2]||0,i:+r[3]||0,t:T[r[1]]||0,upd:r[4]||""})).filter(x=>x.s>0);
+    L.forEach(x=>x.p=x.t?x.s/x.t:null); return {ym,L}; };
+  const _more2=moreView;
+  moreView=function(d){ const h=_more2(d), R=regData(d); if(!R) return h;
+    const me=R.L.find(x=>x.c==="HASULTANA"), rk=[...R.L].sort((a,b)=>(b.p??-1)-(a.p??-1)).indexOf(me)+1;
+    const item=`<button class="menu-item" data-go="region"><i>${ICON.branch}</i><b>فروع المنطقة</b><small>${rk?`ترتيبنا ${rk} من ${R.L.length} بالتحقيق`:"المدينة وينبع وتبوك"}</small></button>`;
+    return h.replace(/(<button class="menu-item" data-go="branch">[\s\S]*?<\/button>)/,"$1"+item); };
+  const _sub2=subView;
+  subView=function(d,k){ return k==="region"?subHead("فروع المنطقة")+regionView(d):_sub2(d,k); };
+  function regionView(d){
+    const R=regData(d); if(!R) return `<div class="card empty">ما فيه بيانات فروع بعد</div>`;
+    const L=[...R.L].sort((a,b)=>REG_SORT==="pct"?(b.p??-1)-(a.p??-1):b.s-a.s), me=L.find(x=>x.c==="HASULTANA")||{}, rk=L.indexOf(me)+1;
+    const done=L.filter(x=>x.p>=1).length, up=rk>1?L[rk-2]:null;
+    const gap=up?(REG_SORT==="pct"?Math.max(0,Math.ceil((up.p-me.p)*me.t)+1):up.s-me.s+1):0;
+    const col=p=>p==null?"var(--muted)":p>=1?"#7FE0B0":p>=.8?"var(--gold)":"#F08A80";
+    const rows=L.map((x,i)=>{ const m=x.c==="HASULTANA";
+      return `<div class="rank ${i===0?"p1":""}" ${m?'style="background:rgba(232,190,124,.09);margin:0 -10px;padding-inline:10px;border-radius:12px"':""}>
+       <div class="pos num">${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</div>
+       <div class="who"><b>${esc(x.n)}${m?'<span class="me">إحنا</span>':""}${REG_CITY[x.c]?` <small class="muted">${REG_CITY[x.c]}</small>`:""}</b>
+         <div class="track"><span style="width:0;${x.p>=1?"background:linear-gradient(90deg,#1F9D6B,#7FE0B0)!important":""}" data-w="${REG_SORT==="pct"?Math.min(100,(x.p||0)*100):x.s/L[0].s*100}%"></span></div>
+         <small class="muted num">${fmt(x.s)} من ${x.t?fmt(x.t):"—"}${x.t&&x.p<1?` · باقي ${fmt(x.t-x.s)}`:""}</small></div>
+       <div class="p num" style="color:${col(x.p)}">${REG_SORT==="pct"?(x.p!=null?pctTxt(x.p):"—"):fmt(x.s)}</div></div>`; }).join("");
+    return `<div class="grid">${tile("branch","ترتيب سلطانة",rk||"—",`من ${L.length}`)}${tile("avg","تحقيق سلطانة",me.p!=null?pctTxt(me.p):"—")}${tile("star","حققوا الهدف",done,`من ${L.length}`)}</div>
+      ${up&&gap?`<div class="card" style="text-align:center"><b>عشان نتقدم مركز ونسبق ${esc(up.n)}</b><div class="num" style="font-size:26px;font-weight:700;color:var(--gold);margin-top:4px">${fmt(gap)} <small>ريال</small></div></div>`:rk===1?`<div class="card" style="text-align:center"><b>🥇 سلطانة الأولى في المنطقة</b></div>`:""}
+      <div class="segs"><button class="seg ${REG_SORT==="pct"?"on":""}" data-rsort="pct">نسبة التحقيق</button><button class="seg ${REG_SORT==="sales"?"on":""}" data-rsort="sales">المبيعات</button></div>
+      <div class="card"><h3>فروع المدينة وينبع وتبوك <span class="muted">${esc(d.month||"")}</span></h3>${rows}</div>
+      <div class="foot">المبيعات من Odoo · آخر تحديث ${esc((L.find(x=>x.upd)||{}).upd||"")}</div>`;
+  }
+  document.addEventListener("click",e=>{ const b=e.target.closest("[data-rsort]"); if(!b) return; REG_SORT=b.dataset.rsort; render(); });
+
   /* --- العروض --- */
   const money=v=>{ const n=Number(v); return v===""||v==null?"":isNaN(n)?esc(v):n.toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}); };
   const PARTS=[[/SAY LESS/i,/SAY LESS.*BOX/i,"SAY LESS"],[/NO WAY/i,/NO WAY.*BOX/i,"NO WAY"],[/3×50/,/TRILOGY 50/i,"تريلوجي 50 مل"],[/ميني تريلوجي/,/TRILOGY 10/i,"ميني تريلوجي"],[/ميني موج/,/MOWJ SET 10/i,"ميني موج"],[/مسك كولكشن/,/MUSK COLLECTION/i,"مسك كولكشن"],[/Angel Parades/i,/ANGEL PARADES/i,"Angel Parades"],[/Guidanse/i,/GUIDANSE/i,"Guidanse"],[/Accento/i,/ACCENTO/i,"Accento"]];
